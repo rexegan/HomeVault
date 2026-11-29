@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Sheet from './Sheet.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { saveFile, getFileURL } from '../lib/db.js'
 import { newProId } from '../lib/storage.js'
 import FileThumb from './FileThumb.jsx'
+import { ocrImage, parseBusinessCard } from '../lib/scan.js'
 
 // My Pros: everyone who works on your house — with office/cell/email, and a
 // chronological work history per pro: date, what was done, invoices & receipts.
 export const TRADES = [
-  'Plumber', 'Electrician', 'A/C & Heating (HVAC)', 'Appliance repair', 'Handyman',
+  'Plumber', 'Electrician', 'A/C & Heating (HVAC)', 'Appliance repair', 'Clock repair', 'Handyman',
   'Painter', 'Landscaper / lawn care', 'Roofer', 'Pool service', 'Pest control',
   'General contractor', 'Garage door', 'Locksmith', 'Cleaning service',
   'Chimney sweep', 'Septic service', 'Irrigation / sprinkler', 'Tree service',
@@ -154,6 +155,11 @@ function ProDetail({ pro, onEdit, onUpdate, onClose }) {
           </div>
         )}
         {pro.notes && <div className="pro-headnotes">{pro.notes}</div>}
+        {pro.card && (
+          <button type="button" className="pro-cardlink" onClick={() => openFile(pro.card)}>
+            <span className="th"><FileThumb file={pro.card} /></span> Their business card
+          </button>
+        )}
       </div>
 
       <div className="section-row" style={{ marginTop: 14 }}>
@@ -285,6 +291,42 @@ function ProForm({ pro, onSave, onDelete, onClose }) {
   const [license, setLicense] = useState(pro?.license || '')
   const [referredBy, setReferredBy] = useState(pro?.referredBy || '')
   const [notes, setNotes] = useState(pro?.notes || '')
+  const [card, setCard] = useState(pro?.card || null)   // the snapped business card photo
+  const [scan, setScan] = useState(null)                 // null | { busy, msg, err }
+  const camRef = useRef(null)
+  const libRef = useRef(null)
+
+  // Snap their business card: read it on this device and fill in whatever is
+  // still blank. Anything already typed is left alone.
+  const onCard = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setScan({ busy: true, msg: 'Reading the card…' })
+    try {
+      setCard(await saveFile(file))
+      const r = parseBusinessCard(await ocrImage(file, (m) => setScan({ busy: true, msg: m })))
+      const got = []
+      const fill = (label, cur, val, set) => { if (val && !String(cur).trim()) { set(val); got.push(label) } }
+      fill('business name', name, r.name, setName)
+      fill('contact', owner, r.owner, setOwner)
+      fill('office phone', officePhone, r.officePhone, setOfficePhone)
+      fill('cell phone', cellPhone, r.cellPhone, setCellPhone)
+      fill('email', email, r.email, setEmail)
+      fill('website', website, r.website, setWebsite)
+      fill('street', street, r.street, setStreet)
+      fill('city', city, r.city, setCity)
+      fill('state', stateCode, r.state, setStateCode)
+      fill('ZIP', zip, r.zip, setZip)
+      if (r.trade && !pro && TRADES.includes(r.trade)) setTrade(r.trade)
+      setScan(got.length
+        ? { msg: 'Filled in ' + got.join(', ') + ' — please check each one. The card photo is saved with this contact.' }
+        : { msg: 'Card photo saved, but I couldn’t read the details — type them in below.', err: true })
+    } catch (err) {
+      console.warn('Card scan failed', err)
+      setScan({ msg: 'Couldn’t read that photo — type the details in below.', err: true })
+    }
+  }
 
   const submit = () => {
     if (!name.trim()) return
@@ -294,7 +336,7 @@ function ProForm({ pro, onSave, onDelete, onClose }) {
       email: email.trim(), website: website.trim(),
       street: street.trim(), city: city.trim(), state: stateCode.trim(), zip: zip.trim(),
       license: license.trim(), referredBy: referredBy.trim(),
-      notes: notes.trim(),
+      notes: notes.trim(), card,
     })
   }
 
@@ -310,10 +352,21 @@ function ProForm({ pro, onSave, onDelete, onClose }) {
             }}><Icon.trash size={18} /></button>
           )}
           <button className="btn secondary" onClick={onClose}>Cancel</button>
-          <button className="btn" onClick={submit} disabled={!name.trim()}>{pro ? 'Save' : 'Add'}</button>
+          <button className="btn" onClick={submit} disabled={!name.trim() || scan?.busy}>{pro ? 'Save' : 'Add'}</button>
         </>
       }
     >
+      <div className="card-scan">
+        <div className="cs-title">🪪 Have their business card?</div>
+        <div className="fx-scan" style={{ margin: 0 }}>
+          <button type="button" className="file-btn" onClick={() => camRef.current?.click()} disabled={scan?.busy}>📷 Snap the card</button>
+          <button type="button" className="file-btn" onClick={() => libRef.current?.click()} disabled={scan?.busy}>🖼 Choose a photo</button>
+          <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={onCard} />
+          <input ref={libRef} type="file" accept="image/*" hidden onChange={onCard} />
+          {card && !scan?.busy && <span className="file-done">✓ Card saved</span>}
+        </div>
+        {scan?.msg && <div className={'hint' + (scan.err ? ' err' : '')}>{scan.busy && <span className="snap-spinner" aria-hidden="true" style={{ marginRight: 6 }} />}{scan.msg}</div>}
+      </div>
       <div className="field">
         <label>What do they do?</label>
         <select value={trade} onChange={(e) => setTrade(e.target.value)}>

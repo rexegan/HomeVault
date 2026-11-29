@@ -107,3 +107,72 @@ export function parseReceipt(text) {
 
   return { vendor, purchaseDate, price, name, room, category, textSample: lines.slice(0, 12).join('\n') }
 }
+
+// ---- Business cards → My Pros ----------------------------------------------
+// Pull the company, the person, phones, email, website and address out of the
+// OCR text of a snapped business card. Best effort: every field stays editable.
+const TRADE_HINTS = [
+  ['plumb', 'Plumber'], ['electric', 'Electrician'], ['hvac|heating|cooling|air cond|a/c', 'A/C & Heating (HVAC)'],
+  ['clock|watch', 'Clock repair'], ['appliance', 'Appliance repair'], ['handyman', 'Handyman'], ['paint', 'Painter'],
+  ['lawn|landscap', 'Landscaper / lawn care'], ['roof', 'Roofer'], ['pool', 'Pool service'], ['pest|termite|exterminat', 'Pest control'],
+  ['garage door|overhead door', 'Garage door'], ['lock', 'Locksmith'], ['clean|maid|janitor', 'Cleaning service'],
+  ['chimney', 'Chimney sweep'], ['septic', 'Septic service'], ['irrigation|sprinkler', 'Irrigation / sprinkler'],
+  ['tree', 'Tree service'], ['fence|gate', 'Fence & gate'], ['floor|carpet|tile', 'Flooring'], ['window|glass', 'Window & glass'],
+  ['gutter', 'Gutter service'], ['security|alarm', 'Home security'], ['foundation', 'Foundation'],
+  ['water soft|filtration', 'Water softener / filtration'], ['well ', 'Well service'], ['solar', 'Solar installer'],
+  ['insurance', 'Insurance agent'], ['realtor|realty|real estate', 'Realtor'],
+  ['construction|contract|remodel|builder', 'General contractor'],
+]
+const COMPANY_WORDS = /\b(llc|inc|co\.?|company|services?|repairs?|plumbing|electric|heating|cooling|roofing|painting|landscap\w*|construction|contractors?|builders?|shop|solutions|pros?|group|& sons)\b/i
+const fmtPhone = (digits) => '(' + digits.slice(0, 3) + ') ' + digits.slice(3, 6) + '-' + digits.slice(6)
+
+export function parseBusinessCard(text) {
+  const raw = String(text || '').replace(/\r/g, '')
+  const lines = raw.split('\n').map((l) => l.replace(/[|•·]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean)
+  const out = { name: '', owner: '', officePhone: '', cellPhone: '', email: '', website: '', street: '', city: '', state: '', zip: '', trade: '' }
+  const used = new Set()
+
+  lines.forEach((l, i) => {
+    const em = l.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)
+    if (em && !out.email) { out.email = em[0].toLowerCase(); used.add(i) }
+    const web = l.replace(/[\w.+-]+@[\w.-]+/g, ' ').match(/\b((https?:\/\/)?(www\.)?[a-z0-9-]+\.(com|net|org|biz|us|co|info|pro|example)(\/\S*)?)\b/i)
+    if (web && !out.website) { out.website = web[1].replace(/^https?:\/\//i, '').toLowerCase(); used.add(i) }
+    for (const m of l.matchAll(/(?:\+?1[\s.-]?)?\(?(\d{3})\)?[\s.-]?(\d{3})[\s.-]?(\d{4})\b/g)) {
+      const num = fmtPhone(m[1] + m[2] + m[3])
+      const before = l.slice(0, m.index).toLowerCase()
+      const after = l.slice(m.index + m[0].length).toLowerCase()
+      const isCell = /(cell|mobile|\bc\b|\bm\b)[:.\s]*$/.test(before) || /^[\s:.-]*(cell|mobile)/.test(after)
+      const isFax = /fax[:.\s]*$/.test(before) || /^[\s:.-]*fax/.test(after)
+      if (isFax) { used.add(i); continue }
+      if (isCell && !out.cellPhone) out.cellPhone = num
+      else if (!out.officePhone) out.officePhone = num
+      else if (!out.cellPhone && num !== out.officePhone) out.cellPhone = num
+      used.add(i)
+    }
+    const csz = l.match(/^(.*?)([A-Za-z][A-Za-z .'-]+?),?\s+([A-Z]{2})\.?\s+(\d{5})(-\d{4})?$/)
+    if (csz && !out.zip) {
+      out.city = csz[2].trim(); out.state = csz[3]; out.zip = csz[4]; used.add(i)
+      const lead = csz[1].replace(/[,\s]+$/, '').trim()
+      if (lead && /\d/.test(lead) && !out.street) out.street = lead
+    } else if (!out.street && /^\d{1,6}\s+\S+/.test(l) && /\b(st|street|ave|avenue|rd|road|blvd|dr|drive|ln|lane|hwy|highway|way|ct|court|pkwy|fm|cr|county road|suite|ste)\b\.?/i.test(l)) {
+      out.street = l.replace(/[,\s]+$/, ''); used.add(i)
+    }
+  })
+
+  const lower = raw.toLowerCase()
+  for (const [pattern, trade] of TRADE_HINTS) {
+    if (new RegExp(pattern, 'i').test(lower)) { out.trade = trade; break }
+  }
+
+  // What's left are names and taglines. A company usually says what it does;
+  // a person is two or three capitalised words, sometimes followed by a title.
+  const rest = lines.map((l, i) => ({ l, i })).filter(({ l, i }) => !used.has(i) && /[A-Za-z]{2,}/.test(l) && l.length <= 48)
+  const TITLE = /[,\s-]+(owner|president|manager|founder|technician|master \w+|operator|proprietor|agent|ceo)\b.*$/i
+  const looksPerson = (s) => /^([A-Z][a-zA-Z'.-]+\s+){1,2}[A-Z][a-zA-Z'.-]+$/.test(s.replace(TITLE, '').trim()) && !COMPANY_WORDS.test(s.replace(TITLE, ''))
+  const company = rest.find(({ l }) => COMPANY_WORDS.test(l) && !TITLE.test(l)) || rest.find(({ l }) => !looksPerson(l))
+  if (company) out.name = company.l.replace(/[^\w &'.,/-]/g, ' ').replace(/\s+/g, ' ').trim()
+  const person = rest.find(({ l, i }) => (!company || i !== company.i) && looksPerson(l))
+  if (person) out.owner = person.l.replace(TITLE, '').trim()
+  if (!out.name && person) { out.name = out.owner; out.owner = '' }
+  return out
+}

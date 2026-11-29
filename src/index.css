@@ -477,6 +477,8 @@ h1, h2, h3, p { margin: 0; }
   margin-bottom: 6px;
 }
 .field input[type=text],
+.field input[type=tel],
+.field input[type=email],
 .field input[type=date],
 .field input[type=number],
 .field textarea,
@@ -1831,3 +1833,10 @@ button.buys-row:active { background: #fffaf0; }
 .basis-total .grand { background: #2f7d4a; border-color: #2f7d4a; }
 .basis-total .grand span, .basis-total .grand b { color: #fff; }
 .basis-fine { margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+
+/* My Pros → snap a business card */
+.card-scan { border: 1px dashed #9cc7a8; background: #f4faf5; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+.card-scan .cs-title { font-weight: 700; font-size: 14px; color: var(--ink); }
+.card-scan .hint { margin: 0; }
+.pro-cardlink { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 10px 6px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.pro-cardlink .th { width: 44px; height: 30px; border-radius: 6px; overflow: hidden; display: inline-flex; }
