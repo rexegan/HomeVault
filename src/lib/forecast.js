@@ -107,7 +107,7 @@ export function buildForecast({ state, finishes = {}, today }) {
     const bought = parseISO(it.purchaseDate)
     const rule = ITEM_LIFE.find(([re]) => re.test(it.name || ''))
     if (!rule || !bought) { if (rule || it.category === 'appliance') skipped++; continue }
-    add({ id: 'i-' + it.id, name: it.name, room: roomName(it.areaId), source: 'item',
+    add({ id: 'i-' + it.id, itemId: it.id, name: it.name, room: roomName(it.areaId), source: 'item',
       bought, price: num(it.price), life: rule[1] })
   }
   for (const [areaId, list] of Object.entries(finishes)) {
@@ -117,7 +117,7 @@ export function buildForecast({ state, finishes = {}, today }) {
       if (!bought || !life) continue
       const what = [e.kind, e.where && '— ' + e.where].filter(Boolean).join(' ')
       add({ id: 'f-' + e.id, name: what + (e.colorName ? ' (' + e.colorName + ')' : ''),
-        room: roomName(areaId), source: 'finish', bought, price: num(e.totalCost), life })
+        room: roomName(areaId), source: 'finish', areaId, entryId: e.id, bought, price: num(e.totalCost), life })
     }
   }
   rows.sort((a, b) => a.replaceOn - b.replaceOn)

@@ -37,7 +37,7 @@ export default function CivicView({ profile, weatherCache, cached, onCache }) {
   }, [])
 
   const stateName = (address.match(/\b(TX|Texas)\b/i) ? 'Texas' : (address.split(',').slice(-1)[0] || '').replace(/\b\d{5}(-\d{4})?\b/, '').trim())
-  const links = info ? civicLinks(info, stateName) : []
+  const links = info ? civicLinks(info, stateName, info.matchedAddress || address) : []
   const reps = info ? repLinks(info, stateName, address) : []
 
   return (
@@ -116,7 +116,7 @@ export default function CivicView({ profile, weatherCache, cached, onCache }) {
           <div className="intake-foot" style={{ marginTop: 16 }}>
             <Icon.shield size={18} />
             <span>Jurisdiction data from the US Census geocoder. Links open searches aimed at your
-              county and city's official pages.</span>
+              county and city's official pages; the driver's license links go straight to the state's own site.</span>
           </div>
         </>
       )}

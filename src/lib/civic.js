@@ -61,7 +61,7 @@ export async function lookupJurisdiction(address, fallbackCoords) {
 }
 
 // Useful local-government resources, aimed by county/city name.
-export function civicLinks(j, stateName) {
+export function civicLinks(j, stateName, address = '') {
   const g = (q) => 'https://duckduckgo.com/?q=' + encodeURIComponent('\\' + q)  // jumps straight to the top result — the official page
   const county = j.countyName ? j.countyName + (stateName ? ', ' + stateName : '') : ''
   const cityOrCounty = j.city || j.countyName || ''
@@ -83,6 +83,22 @@ export function civicLinks(j, stateName) {
   }
   if (j.schoolDistrict) {
     links.push(['🎒', j.schoolDistrict, 'Schools, zoning and calendars for your address.', g(j.schoolDistrict)])
+  }
+  // Driver's license: the state's own pages, plus the office nearest the home ZIP.
+  const zip = (String(address).match(/\b\d{5}(?=(-\d{4})?\s*$)/) || String(address).match(/\b\d{5}\b/) || [''])[0]
+  const near = zip ? 'ZIP ' + zip : (cityOrCounty || 'your home')
+  const mapsNear = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ' near ' + (zip || cityOrCounty + ' ' + (stateName || '')))
+  if (stateName === 'Texas') {
+    links.push(
+      ['🪪', "Driver's license renewal (Texas DPS)", 'The official DPS page. Renew online if you qualify, or see what to bring.', 'https://www.dps.texas.gov/section/driver-license/online-services'],
+      ['📍', 'Nearest DPS driver license office', 'Map of the DPS offices closest to ' + near + '.', mapsNear('Texas DPS driver license office')],
+      ['📅', 'Book a DPS office appointment', 'DPS offices are appointment-only. This is the official scheduler.', 'https://www.txdpsscheduler.com/'],
+    )
+  } else if (stateName) {
+    links.push(
+      ['🪪', "Driver's license renewal", 'Your state\'s official driver license page.', g(stateName + ' driver license renewal official site')],
+      ['📍', 'Nearest driver license office', 'Map of the offices closest to ' + near + '.', mapsNear(stateName + ' driver license office')],
+    )
   }
   links.push(['🗳️', 'Voter & elections info', 'Registration, precinct and sample ballots.', g(county ? county + ' elections voter registration' : 'county elections voter registration')])
   return links
