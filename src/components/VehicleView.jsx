@@ -1,3 +1,4 @@
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 import { useMemo, useState } from 'react'
 import Sheet from './Sheet.jsx'
 import FileThumb from './FileThumb.jsx'
@@ -245,7 +246,7 @@ function LogForm({ entry, preset, mileNow, onSave, onDelete, onClose }) {
       <div className="intake-field filled" style={{ marginBottom: 12 }}>
         <label htmlFor="vl-kind"><span className="chk">✓</span><span className="q">What was done?</span></label>
         <select id="vl-kind" value={v('kind')} onChange={(e) => set('kind', e.target.value)}>
-          {LOG_KINDS.map((x) => <option key={x.k} value={x.k}>{x.k}</option>)}
+          {alphabetizeBy(LOG_KINDS, (x) => x.k).map((x) => <option key={x.k} value={x.k}>{x.k}</option>)}
         </select>
       </div>
 
@@ -262,7 +263,7 @@ function LogForm({ entry, preset, mileNow, onSave, onDelete, onClose }) {
         <>
           <TextField id="vl-recallNo" label="Recall / campaign number" value={v('recallNo')}
             onChange={(val) => set('recallNo', val)} opt={{ hint: 'e.g. 23V-123' }} />
-          <Select id="vl-recallStatus" label="Status" value={v('recallStatus')} options={RECALL_STATUS}
+          <Select id="vl-recallStatus" label="Status" value={v('recallStatus')} options={RECALL_STATUS} keepOrder
             onChange={(val) => set('recallStatus', val)} />
         </>
       )}

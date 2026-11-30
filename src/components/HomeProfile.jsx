@@ -2,6 +2,7 @@ import { Icon } from '../lib/icons.jsx'
 import { useState } from 'react'
 import { INTAKE, INTAKE_TOTAL, KEY_FIELDS } from '../lib/intake.js'
 import { formatPrice } from '../lib/storage.js'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // The Home Profile: the full intake questionnaire, inside the app — but now every
 // question is an input you fill in. Questions with a defined set of choices show a
@@ -151,7 +152,7 @@ function Field({ item, value, onChange, isFiled, onFile, onAddPro }) {
               onChange(v === '__other' ? (custom ? value : ' ') : v)
             }}>
             <option value="">Pick one…</option>
-            {item.options.map((o) => <option key={o} value={o}>{o}</option>)}
+            {alphabetize(item.options).map((o) => <option key={o} value={o}>{o}</option>)}
             <option value="__other">Other…</option>
           </select>
           {custom && (

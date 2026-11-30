@@ -4,6 +4,7 @@ import { Icon } from '../lib/icons.jsx'
 import { CATEGORIES } from '../lib/defaults.js'
 import { ocrImage, parseReceipt } from '../lib/scan.js'
 import { saveFile } from '../lib/db.js'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // Snap & File: photograph a receipt (or pick one from photos) and the app reads
 // it on-device, guesses what it is and which room it belongs in, and files it
@@ -131,13 +132,13 @@ export default function SnapCapture({ areas, onSave, onClose }) {
           <div className="field">
             <label>Which room does it belong to?</label>
             <select value={draft.areaId} onChange={set('areaId')}>
-              {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              {alphabetizeBy(areas, (a) => a.name).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
           </div>
           <div className="field">
             <label>Type</label>
             <select value={draft.category} onChange={set('category')}>
-              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+              {alphabetizeBy(CATEGORIES, (c) => c.label).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
           </div>
           <div className="field-row">

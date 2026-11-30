@@ -3,6 +3,7 @@ import Sheet from './Sheet.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { Select, TextField } from './FinishesForm.jsx'
 import { LAWN_PRODUCTS } from '../lib/lawnProducts.js'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // Lawn & Landscape: the full history of everything done to the front, back and
 // side yards — grass, fertilizer, weed & pest control, plants, trees, mulch,
@@ -247,7 +248,7 @@ function LawnEntryForm({ entry, nearbyStores, onSave, onDelete, onClose }) {
       <div className="intake-field filled" style={{ marginBottom: 12 }}>
         <label htmlFor="lw-kind"><span className="chk">✓</span><span className="q">What was done?</span></label>
         <select id="lw-kind" value={v('kind')} onChange={(e) => setDraft((d) => ({ ...d, kind: e.target.value, product: '' }))}>
-          {KINDS.map((x) => <option key={x.k} value={x.k}>{x.k}</option>)}
+          {alphabetizeBy(KINDS, (x) => x.k).map((x) => <option key={x.k} value={x.k}>{x.k}</option>)}
         </select>
       </div>
 

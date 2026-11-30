@@ -3,6 +3,7 @@ import Sheet from './Sheet.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { websiteFor, formatHours } from '../lib/hardware.js'
 import { fetchPoolCompanies, POOL_TYPES, POOL_SURFACES, POOL_SANITIZERS, POOL_GALLONS } from '../lib/pool.js'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // The Swimming Pool's own profile: who built it (real local companies within
 // ~25 miles), gallons, type, surface, sanitizer, heat, hot tub and more.
@@ -20,7 +21,7 @@ function Select({ id, label, value, options, onChange, allowOther = true }) {
       <select id={id} value={custom ? '__other' : value}
         onChange={(e) => onChange(e.target.value === '__other' ? (custom ? value : ' ') : e.target.value)}>
         <option value="">Pick one…</option>
-        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+        {alphabetize(options).map((o) => <option key={o} value={o}>{o}</option>)}
         {allowOther && <option value="__other">Other…</option>}
       </select>
       {custom && (

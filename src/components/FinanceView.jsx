@@ -1,6 +1,7 @@
 import { Icon } from '../lib/icons.jsx'
 import { formatPrice } from '../lib/storage.js'
 import MultiSelect from './MultiSelect.jsx'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // Insurance / Taxes: the money side of the home in one place — the full
 // homeowners-insurance record, the property-tax record, and the county links.
@@ -133,7 +134,7 @@ export default function FinanceView({ values, onChange, civicInfo }) {
                           set(sec.id, key, val === '__other' ? (raw !== '' && !opt.options.includes(raw) ? raw : ' ') : val)
                         }}>
                         <option value="">Pick one…</option>
-                        {opt.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                        {alphabetize(opt.options).map((o) => <option key={o} value={o}>{o}</option>)}
                         <option value="__other">Other…</option>
                       </select>
                       {raw !== '' && !opt.options.includes(raw) && (

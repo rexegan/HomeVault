@@ -5,6 +5,7 @@ import { saveFile, getFileURL } from '../lib/db.js'
 import { newProId } from '../lib/storage.js'
 import FileThumb from './FileThumb.jsx'
 import { ocrImage, parseBusinessCard } from '../lib/scan.js'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // My Pros: everyone who works on your house — with office/cell/email, and a
 // chronological work history per pro: date, what was done, invoices & receipts.
@@ -370,7 +371,7 @@ function ProForm({ pro, onSave, onDelete, onClose }) {
       <div className="field">
         <label>What do they do?</label>
         <select value={trade} onChange={(e) => setTrade(e.target.value)}>
-          {TRADES.map((t) => <option key={t} value={t}>{t}</option>)}
+          {alphabetize(TRADES).map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
       </div>
       <div className="field">

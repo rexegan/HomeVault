@@ -7,6 +7,7 @@ import { formatPrice } from '../lib/storage.js'
 import { suggestionsFor } from '../lib/suggestions.js'
 import { sameStore } from '../lib/purchases.js'
 import FileThumb from './FileThumb.jsx'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // Big names to offer when the nearby-store list isn't available yet.
 const HARDWARE_CHAINS = ['Home Depot', "Lowe's", 'Ace Hardware', 'Tractor Supply', 'Harbor Freight', 'True Value', 'Northern Tool', 'Atwoods']
@@ -125,7 +126,7 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
           }}
         >
           <option value="">Pick an item…</option>
-          {suggestions.map((s) => <option key={s} value={s}>{s}</option>)}
+          {alphabetize(suggestions).map((s) => <option key={s} value={s}>{s}</option>)}
           <option value="__other">Something else…</option>
         </select>
         {custom && (
@@ -164,7 +165,7 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
               </optgroup>
             )}
             <optgroup label={nearOptions.length ? 'Other big stores' : 'Big stores'}>
-              {chainOptions.map((o) => <option key={o.value} value={o.value}>{o.text}</option>)}
+              {alphabetize(chainOptions).map((o) => <option key={o.value} value={o.value}>{o.text}</option>)}
             </optgroup>
             <option value="__other">Somewhere else…</option>
           </select>

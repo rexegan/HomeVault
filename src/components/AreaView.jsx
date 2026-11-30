@@ -3,6 +3,7 @@ import { vehicleTitle, currentMileage } from '../lib/vehicles.js'
 import { Icon } from '../lib/icons.jsx'
 import { itemsForArea, warrantyStatus, formatPrice } from '../lib/storage.js'
 import { suggestionsFor } from '../lib/suggestions.js'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 
 // Detail screen for one room / area: a dropdown-first "Add to this area" and a
@@ -135,7 +136,7 @@ export default function AreaView({ state, area, today, poolValues, finishEntries
         <select id="quickadd-select" value=""
           onChange={(e) => { if (e.target.value) onQuickAdd(e.target.value === '__other' ? '' : e.target.value) }}>
           <option value="">Pick an item…</option>
-          {suggestions.map((s) => <option key={s} value={s}>{s}</option>)}
+          {alphabetize(suggestions).map((s) => <option key={s} value={s}>{s}</option>)}
           <option value="__other">Something else…</option>
         </select>
       </div>

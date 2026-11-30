@@ -3,6 +3,7 @@ import { formatPrice } from '../lib/storage.js'
 import { findLender, isDirectoryPhone, LENDER_NAMES } from '../lib/lenders.js'
 import { parseLocation, providerOptions, findProvider } from '../lib/utilities.js'
 import CostBasis, { basisTotals } from './CostBasis.jsx'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // Financial: the complete money picture of the home — mortgage, value & equity,
 // and every utility account, saving as you type. (Never store passwords here.)
@@ -139,11 +140,11 @@ function ProviderPicker({ id, cat, loc, label, value, onChange }) {
         <option value="">Pick one…</option>
         {local.length > 0 && (
           <optgroup label={'Serves the ' + (loc.city || (loc.county ? loc.county + ' County' : 'your')) + ' area'}>
-            {local.map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}
+            {alphabetizeBy(local, (o) => o.name).map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}
           </optgroup>
         )}
         <optgroup label={isLocal ? 'Other popular options' : 'Popular options' + (where !== 'your area' ? ' near ' + where : '')}>
-          {rest.map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}
+          {alphabetizeBy(rest, (o) => o.name).map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}
         </optgroup>
         <option value="__other">Someone else…</option>
       </select>
@@ -243,7 +244,7 @@ export default function MoneyView({ values, onChange, address, civicInfo, areas,
                           if (sec.id === 'mtg' && key === 'lender') autoPhone(val)
                         }}>
                         <option value="">Pick one…</option>
-                        {opt.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                        {alphabetize(opt.options).map((o) => <option key={o} value={o}>{o}</option>)}
                         <option value="__other">Other…</option>
                       </select>
                       {custom && (

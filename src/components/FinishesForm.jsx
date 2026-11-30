@@ -5,6 +5,7 @@ import { ocrImage, parseReceipt } from '../lib/scan.js'
 import { saveFile } from '../lib/db.js'
 import { Icon } from '../lib/icons.jsx'
 import { formatPrice } from '../lib/storage.js'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // One Paint / Flooring / Wallpaper entry. Where, brand and store are dropdowns
 // that change with the kind of work — brands per trade, and stores that mix the
@@ -150,9 +151,10 @@ const STORES = {
   'Other': ['Home Depot', "Lowe's", 'Amazon', 'Walmart', 'Costco', 'Ace Hardware'],
 }
 
-export function Select({ id, label, value, options, groups, onChange, otherLabel = 'Other…' }) {
+export function Select({ id, label, value, options, groups, onChange, otherLabel = 'Other…', keepOrder = false }) {
   // `groups` ([{ label, options }]) shows the choices under headings instead of one flat list.
   if (groups) options = groups.flatMap((gr) => gr.options)
+  else options = alphabetize(options, keepOrder)
   // ' ' (one space) is the "Other…" placeholder: show the type-it-in box straight away.
   const custom = value !== '' && !options.some((o) => (o.value ?? o) === value)
   return (
@@ -337,7 +339,7 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
             return { ...d, kind: next, where: stale ? '' : d.where }
           })
         }}>
-          {FINISH_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
+          {alphabetize(FINISH_KINDS).map((k) => <option key={k} value={k}>{k}</option>)}
         </select>
       </div>
 
@@ -380,7 +382,7 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
       ))}
 
       {kind === 'Paint' && (
-        <Select id="fx-grade" label="Paint grade / quality tiers" value={v('grade')}
+        <Select id="fx-grade" label="Paint grade / quality tiers" value={v('grade')} keepOrder
           options={PAINT_GRADES[v('product').trim()] || GENERIC_TIERS}
           onChange={(val) => set('grade', val)} otherLabel="Another line…" />
       )}

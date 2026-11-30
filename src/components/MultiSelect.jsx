@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 
 // A drop-down with a check box beside every choice, so several can be picked at
 // once. What's picked shows right in the box. Saved as one text value, "A; B; C".
@@ -36,7 +37,7 @@ export default function MultiSelect({ id, label, value, options, onChange, other
       </button>
       {open && (
         <div className="multi-panel" role="listbox" aria-multiselectable="true">
-          {options.map((o) => (
+          {alphabetize(options).map((o) => (
             <label className="multi-opt" key={o}>
               <input type="checkbox" checked={picked.includes(o)} onChange={() => toggle(o)} />
               <span>{o}</span>
