@@ -37,6 +37,7 @@ import BinderView from './components/BinderView.jsx'
 import { careTasks, careCounts } from './lib/maintenance.js'
 import { buildSample } from './lib/sample.js'
 import { INTAKE_QUESTIONS, INTAKE_TOTAL, KEY_FIELDS } from './lib/intake.js'
+import { geocodeAddress, findHardwareStores } from './lib/hardware.js'
 
 export default function App() {
   const [state, setState] = useState(store.load)
@@ -145,6 +146,25 @@ export default function App() {
   const cacheHardware = (data) => {
     setHardware(data)
     try { localStorage.setItem('homevault:hardware:v3', JSON.stringify(data)) } catch { /* ignore */ }
+  }
+  // Forms that list nearby stores can ask for the lookup before Local Hardware
+  // has ever been opened. Uses the Home Profile address, same as that screen.
+  const [storesBusy, setStoresBusy] = useState(false)
+  const homeAddress = (intake?.[KEY_FIELDS.address] || '').trim()
+  const loadNearbyStores = async () => {
+    if (storesBusy || hardware?.stores?.length || !homeAddress) return
+    setStoresBusy(true)
+    try {
+      const geo = await geocodeAddress(homeAddress)
+      if (geo) {
+        const found = await findHardwareStores(geo.lat, geo.lon)
+        if (found.length) cacheHardware({ address: homeAddress, stores: found, radius: 15, when: new Date().toISOString().slice(0, 10) })
+      }
+    } catch (e) {
+      console.warn('Nearby store lookup failed', e)
+    } finally {
+      setStoresBusy(false)
+    }
   }
 
   // 3D scans index (model blobs live in IndexedDB; this is just the list).
@@ -890,6 +910,10 @@ export default function App() {
           item={modal.item}
           presetName={modal.presetName}
           area={store.areaById(state, modal.areaId || modal.item?.areaId)}
+          nearbyStores={(hardware?.stores || []).filter((s) => s.dist <= 25)}
+          storesBusy={storesBusy}
+          hasAddress={!!homeAddress}
+          onNeedStores={loadNearbyStores}
           onSave={saveItem}
           onDelete={removeItem}
           onClose={() => setModal(null)}
