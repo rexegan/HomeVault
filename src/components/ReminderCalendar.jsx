@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 // A simple calendar: three months at a time, and ONLY the days that have something
 // due are colored — one color for each kind of reminder.
 export const KIND_COLORS = {
-  'Warranty': '#d6453a', 'Home Care': '#2f7fd1', 'Vehicle': '#0e9f8a', 'Lawn': '#52a83b',
+  'Warranty': '#d6453a', 'Home Maintenance': '#2f7fd1', 'Vehicle': '#0e9f8a', 'Lawn': '#52a83b',
   'Insurance': '#7b55c7', 'Taxes': '#c43d8d', 'Replacement': '#e8891a',
 }
 const color = (k) => KIND_COLORS[k] || '#5d7690'

@@ -1769,7 +1769,7 @@ button.buys-row:active { background: #fffaf0; }
 .profile-card.oneline { padding: 5px 12px; margin-top: 10px; }
 .profile-card.oneline .profile-icon { width: 30px; height: 30px; border-radius: 9px; }
 .profile-card.oneline .profile-icon svg { width: 18px; height: 18px; }
-.profile-card.oneline .profile-body strong { font-size: 15px; }
+.profile-card.oneline .profile-body strong { font-size: 16px; }
 
 /* Report / Zillow / Backup: icon on the left, the title right beside it, buttons on the title's row */
 .backup-bar { flex-wrap: nowrap; align-items: center; gap: 12px; padding: 10px 14px; margin-top: 12px; }
@@ -1794,14 +1794,14 @@ button.buys-row:active { background: #fffaf0; }
 .icon-badge { position: absolute; top: -6px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--warn); color: #fff;
   font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--card); }
 .profile-card.oneline .profile-body { flex: 1 1 auto; min-width: 0; }
-.profile-card.oneline .profile-body strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14.5px; }
+.profile-card.oneline .profile-body strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 16px; }
 @media (min-width: 1180px) {
   .home-rail .backup-bar { align-items: flex-start; }
   .home-rail .bk-head { gap: 6px 10px; }
 }
 @media (min-width: 1180px) {
   .home-rail .backup-bar > .profile-icon { align-self: flex-start; }
-  .profile-card.oneline .profile-body strong { font-size: 13.5px; letter-spacing: -0.1px; }
+  .profile-card.oneline .profile-body strong { font-size: 15px; letter-spacing: -0.1px; }
   .home-rail .profile-card.oneline { gap: 9px; padding-right: 8px; }
 }
 
@@ -1846,3 +1846,22 @@ button.buys-row:active { background: #fffaf0; }
 .fc-year-btn:active { background: rgba(31, 91, 55, 0.08); }
 button.fin-entry.fc-row { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .fin-entry.fc-job.on { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(47, 130, 76, 0.18); }
+
+/* Home Maintenance: how-it-works box, recorded dates and the date picker on each job */
+.care-how { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; margin: 0 0 20px; font-size: 14.5px; line-height: 1.5; }
+.care-how ol { margin: 6px 0 0; padding-left: 22px; }
+.care-how li { margin: 3px 0; }
+.care-group-label.new { color: var(--ink); }
+.care-group-n { font-weight: 800; opacity: 0.6; margin-left: 4px; }
+.care-card.new { border-left: 4px solid var(--line); }
+.tag.muted { background: var(--bg-2); color: var(--ink-soft); }
+.care-meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; opacity: 1; }
+.care-meta b { font-weight: 700; color: var(--ink); }
+.care-actions { align-items: stretch; width: 178px; gap: 6px; }
+.care-date { display: flex; flex-direction: column; gap: 3px; }
+.care-date span { font-size: 11.5px; color: var(--ink-soft); line-height: 1.25; }
+.care-date input { width: 100%; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); min-height: 36px; }
+@media (max-width: 600px) {
+  .care-card { flex-wrap: wrap; }
+  .care-actions { width: 100%; }
+}

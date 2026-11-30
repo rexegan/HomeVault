@@ -36,15 +36,15 @@ export function buildReminders({ state, intake, care, lawn, finance, finishes, v
   let overdue = 0
   for (const t of tasks) {
     if (t.nextDue && t.days >= 0) {
-      push({ uid: 'hv-care-' + t.id + '-' + t.nextDue.toISOString().slice(0, 10), kind: 'Home Care', date: t.nextDue,
-        title: 'Home Care: ' + t.title, desc: t.why, alarms: [3] })
-    } else overdue++
+      push({ uid: 'hv-care-' + t.id + '-' + t.nextDue.toISOString().slice(0, 10), kind: 'Home Maintenance', date: t.nextDue,
+        title: 'Home maintenance: ' + t.title, desc: t.why, alarms: [3] })
+    } else if (t.nextDue) overdue++
   }
   if (overdue > 0) {
     const d = new Date(t0); d.setDate(d.getDate() + 3)
-    push({ uid: 'hv-care-catchup', kind: 'Home Care', date: d,
-      title: 'Home Care catch-up: ' + overdue + ' task' + (overdue === 1 ? ' is' : 's are') + ' due',
-      desc: tasks.filter((t) => !t.nextDue || t.days < 0).map((t) => '• ' + t.title).join('\n'), alarms: [0] })
+    push({ uid: 'hv-care-catchup', kind: 'Home Maintenance', date: d,
+      title: 'Home maintenance catch-up: ' + overdue + ' task' + (overdue === 1 ? ' is' : 's are') + ' overdue',
+      desc: tasks.filter((t) => t.nextDue && t.days < 0).map((t) => '• ' + t.title).join('\n'), alarms: [0] })
   }
 
   for (const e of lawn?.entries || []) {

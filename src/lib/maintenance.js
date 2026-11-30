@@ -44,6 +44,64 @@ const TASKS = [
     why: 'Confirm the gauge is in the green and everyone knows where it is.' },
   { id: 'pest', months: 12, title: 'Termite / pest inspection',
     why: 'An annual look — professional or your own walk-around — catches problems while they are small.' },
+  { id: 'ac-drain', months: 6, title: 'Clear the A/C condensate drain line',
+    why: 'Pour a cup of vinegar down the drain line so it does not clog and overflow into the ceiling.' },
+  { id: 'ac-coils', months: 12, room: 'Backyard', title: 'Rinse the outdoor A/C unit',
+    why: 'Hose the dirt and cottonwood off the condenser fins and keep plants two feet away.' },
+  { id: 'wh-relief', months: 12, room: '2-Car Garage', title: 'Test the water heater relief valve',
+    why: 'Lift the lever briefly; water should flow and stop. A stuck valve is a safety problem.' },
+  { id: 'wh-anode', months: 36, room: '2-Car Garage', title: 'Check the water heater anode rod',
+    why: 'The rod sacrifices itself so the tank does not rust. Replace it when it is mostly eaten away.' },
+  { id: 'sink-leaks', months: 6, title: 'Look under every sink for leaks',
+    why: 'A slow drip under a sink ruins the cabinet long before anyone notices.' },
+  { id: 'main-shutoff', months: 12, title: 'Turn the main water shutoff off and on',
+    why: 'A valve that is never moved seizes up. You want it to work the day a pipe bursts.' },
+  { id: 'toilet-leaks', months: 12, title: 'Check toilets for silent leaks',
+    why: 'Food coloring in the tank: if color shows in the bowl without flushing, replace the flapper.' },
+  { id: 'drains', months: 6, title: 'Clean sink, tub & shower drains',
+    why: 'Pull the hair and soap buildup before it becomes a clog.' },
+  { id: 'dishwasher-filter', months: 3, room: 'Kitchen', title: 'Clean the dishwasher filter',
+    why: 'A dirty filter leaves grit on dishes and makes the pump work harder.' },
+  { id: 'fridge-filter', months: 6, room: 'Kitchen', title: 'Replace the refrigerator water filter',
+    why: 'Most filters are rated for six months of water and ice.' },
+  { id: 'disposal', months: 3, room: 'Kitchen', title: 'Clean the garbage disposal',
+    why: 'Ice and citrus peels scour the chamber and cut odors.' },
+  { id: 'gfci', months: 6, title: 'Test GFCI outlets',
+    why: 'Press TEST then RESET on each kitchen, bath, garage and outdoor outlet. Replace any that do not trip.' },
+  { id: 'smoke-batteries', months: 12, title: 'Replace smoke & CO detector batteries',
+    why: 'Once a year, all at once, so none of them start chirping at 2 a.m.' },
+  { id: 'smoke-replace', months: 120, title: 'Replace smoke detectors',
+    why: 'Detectors wear out after about 10 years. The date is printed on the back.' },
+  { id: 'weatherstrip', months: 12, title: 'Check door & window weatherstripping',
+    why: 'Worn seals leak conditioned air all year. Replace anything cracked or flattened.' },
+  { id: 'exterior-walk', months: 12, room: 'Backyard', title: 'Walk the outside: paint, siding & caulk',
+    why: 'Touch up peeling paint and re-caulk gaps around windows and trim before water gets in.' },
+  { id: 'foundation', months: 6, room: 'Backyard', title: 'Walk the foundation & check drainage',
+    why: 'Look for new cracks and make sure soil slopes away. In dry spells, water the foundation evenly.' },
+  { id: 'attic', months: 12, title: 'Look in the attic',
+    why: 'Check for roof leaks, damp insulation, daylight and signs of pests.' },
+  { id: 'trees-roof', months: 12, room: 'Backyard', title: 'Trim trees away from the roof',
+    why: 'Branches that touch the roof scrape shingles and give squirrels and ants a bridge.' },
+  { id: 'fence-gates', months: 12, room: 'Backyard', title: 'Inspect fence & gates',
+    why: 'Tighten hinges and latches, replace loose pickets, and plan to stain or seal every few years.' },
+  { id: 'pressure-wash', months: 12, room: 'Backyard', title: 'Pressure-wash driveway, walks & patio',
+    why: 'Removes slick algae and keeps concrete from staining.' },
+  { id: 'bath-fans', months: 12, title: 'Clean bathroom exhaust fans',
+    why: 'Vacuum the dust off the cover and blades so the fan actually moves moisture out.' },
+  { id: 'ceiling-fans', months: 6, title: 'Dust ceiling fans & switch direction',
+    why: 'Counter-clockwise for summer, clockwise for winter.' },
+  { id: 'grout', months: 24, title: 'Seal tile grout',
+    why: 'Sealer keeps showers and kitchen floors from soaking up water and stains.' },
+  { id: 'carpet', months: 12, title: 'Deep-clean carpets & rugs',
+    why: 'A yearly deep clean pulls out the grit that wears carpet out.' },
+  { id: 'windows-wash', months: 12, title: 'Wash windows & screens',
+    why: 'A good time to spot cracked panes, torn screens and failed seals.' },
+  { id: 'locks-hinges', months: 12, title: 'Lubricate door locks & hinges',
+    why: 'A shot of dry lubricant keeps locks from sticking and doors from squeaking.' },
+  { id: 'mower-service', months: 12, title: 'Service the lawn mower',
+    why: 'Change the oil, air filter and spark plug, and sharpen the blade before spring.' },
+  { id: 'emergency-kit', months: 12, title: 'Check the emergency kit & flashlights',
+    why: 'Fresh batteries, water, first-aid supplies, and everyone knows where it is kept.' },
 
   // Conditional on the Home Profile / floor plan
   { id: 'pool-filter', months: 6, room: 'Swimming Pool', title: 'Clean pool filter',
@@ -98,10 +156,11 @@ export function careTasks(profile, state, lastDone, today) {
 export function careCounts(tasks) {
   let due = 0, soon = 0
   for (const t of tasks) {
-    if (t.status === 'due') due++
+    // A task with no date recorded yet is not "overdue": nobody has told us when it was last done.
+    if (t.status === 'due' && !t.neverDone) due++
     else if (t.status === 'soon') soon++
   }
-  return { due, soon }
+  return { due, soon, unrecorded: tasks.filter((t) => t.neverDone).length }
 }
 
 export function intervalLabel(months) {

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import Sheet from './Sheet.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { Select, TextField } from './FinishesForm.jsx'
+import { LAWN_PRODUCTS } from '../lib/lawnProducts.js'
 
 // Lawn & Landscape: the full history of everything done to the front, back and
 // side yards — grass, fertilizer, weed & pest control, plants, trees, mulch,
@@ -245,7 +246,7 @@ function LawnEntryForm({ entry, nearbyStores, onSave, onDelete, onClose }) {
 
       <div className="intake-field filled" style={{ marginBottom: 12 }}>
         <label htmlFor="lw-kind"><span className="chk">✓</span><span className="q">What was done?</span></label>
-        <select id="lw-kind" value={v('kind')} onChange={(e) => set('kind', e.target.value)}>
+        <select id="lw-kind" value={v('kind')} onChange={(e) => setDraft((d) => ({ ...d, kind: e.target.value, product: '' }))}>
           {KINDS.map((x) => <option key={x.k} value={x.k}>{x.k}</option>)}
         </select>
       </div>
@@ -253,7 +254,10 @@ function LawnEntryForm({ entry, nearbyStores, onSave, onDelete, onClose }) {
       <Select id="lw-where" label="Where in the yard?" value={v('where')} options={LAWN_AREAS}
         onChange={(val) => set('where', val)} otherLabel="Somewhere else…" />
 
-      {kd.grass ? (
+      {LAWN_PRODUCTS[v('kind')] ? (
+        <Select id="lw-product" label={kd.grass ? 'Grass: sod or seed' : kd.what} value={v('product')} groups={LAWN_PRODUCTS[v('kind')]}
+          onChange={(val) => set('product', val)} otherLabel="Something else…" />
+      ) : kd.grass ? (
         <Select id="lw-product" label="Grass type" value={v('product')} options={GRASSES}
           onChange={(val) => set('product', val)} />
       ) : (

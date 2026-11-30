@@ -121,7 +121,13 @@ export default function App() {
     const d = new Date(); d.setHours(0, 0, 0, 0)
     const iso = d.toISOString().slice(0, 10)
     setCare((m) => ({ ...m, [taskId]: iso }))
-    flash('Nice — logged for today')
+    flash('Logged as done today')
+  }
+  // Record the day a task was really done (not just "today"); an empty date clears it.
+  const setCareDate = (taskId, iso) => {
+    if (!iso) return undoCare(taskId)
+    setCare((m) => ({ ...m, [taskId]: iso }))
+    flash('Saved')
   }
   const undoCare = (taskId) => setCare((m) => {
     const next = { ...m }; delete next[taskId]; return next
@@ -281,7 +287,7 @@ export default function App() {
   // Load the complete sample home (items, profile, care history, pros).
   const loadSample = () => {
     if (state.items.length > 0 || pros.length > 0) {
-      if (!confirm('Load the sample home? This replaces the items, Home Profile, Home Care history and Pros currently on this device.')) return
+      if (!confirm('Load the sample home? This replaces the items, Home Profile, Home Maintenance history and Pros currently on this device.')) return
     }
     const sample = buildSample(today)
     let next = { ...state, items: [] }
@@ -498,7 +504,7 @@ export default function App() {
   const liveItem = (id) => state.items.find((it) => it.id === id) || null
   const openItem = (id) => setModal({ type: 'itemDetail', itemId: id })
 
-  const titles = { search: 'Search', expiring: 'Warranties', report: 'Inventory report', intake: 'Home Profile', care: 'Home Care', pros: 'My Pros', hardware: 'Local Hardware', referrals: 'Repair Referrals', allItems: 'Everything stored', rooms: 'Rooms & areas', scans: '3D Home Scans', lawn: 'Lawn & Landscape', forecast: 'Replacement forecast', vehicle: 'Vehicle', emergency: 'Emergency card', claim: 'Insurance claim kit', binder: 'Home binder', reminders: 'Calendar reminders', weather: 'Weather at home', civic: 'County / City', finance: 'Insurance / Taxes', money: 'Financial' }
+  const titles = { search: 'Search', expiring: 'Warranties', report: 'Inventory report', intake: 'Home Profile', care: 'Home Maintenance', pros: 'My Pros', hardware: 'Local Hardware', referrals: 'Repair Referrals', allItems: 'Everything stored', rooms: 'Rooms & areas', scans: '3D Home Scans', lawn: 'Lawn & Landscape', forecast: 'Replacement forecast', vehicle: 'Vehicle', emergency: 'Emergency card', claim: 'Insurance claim kit', binder: 'Home binder', reminders: 'Calendar reminders', weather: 'Weather at home', civic: 'County / City', finance: 'Insurance / Taxes', money: 'Financial' }
 
   return (
     <div className="app">
@@ -797,7 +803,7 @@ export default function App() {
 
         {view.name === 'care' && (
           <HomeCare profile={intake} state={state} lastDone={care} today={today}
-            onMarkDone={markCareDone} onUndo={undoCare} />
+            onMarkDone={markCareDone} onSetDate={setCareDate} onUndo={undoCare} />
         )}
 
         {view.name === 'pros' && (

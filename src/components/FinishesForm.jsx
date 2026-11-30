@@ -150,7 +150,9 @@ const STORES = {
   'Other': ['Home Depot', "Lowe's", 'Amazon', 'Walmart', 'Costco', 'Ace Hardware'],
 }
 
-export function Select({ id, label, value, options, onChange, otherLabel = 'Other…' }) {
+export function Select({ id, label, value, options, groups, onChange, otherLabel = 'Other…' }) {
+  // `groups` ([{ label, options }]) shows the choices under headings instead of one flat list.
+  if (groups) options = groups.flatMap((gr) => gr.options)
   // ' ' (one space) is the "Other…" placeholder: show the type-it-in box straight away.
   const custom = value !== '' && !options.some((o) => (o.value ?? o) === value)
   return (
@@ -165,10 +167,16 @@ export function Select({ id, label, value, options, onChange, otherLabel = 'Othe
           onChange(val === '__other' ? (custom ? value : ' ') : val)
         }}>
         <option value="">Pick one…</option>
-        {options.map((o) => {
-          const val = o.value ?? o
-          return <option key={val} value={val}>{o.text ?? o}</option>
-        })}
+        {groups
+          ? groups.map((gr) => (
+            <optgroup key={gr.label} label={gr.label}>
+              {gr.options.map((o) => <option key={o} value={o}>{o}</option>)}
+            </optgroup>
+          ))
+          : options.map((o) => {
+            const val = o.value ?? o
+            return <option key={val} value={val}>{o.text ?? o}</option>
+          })}
         <option value="__other">{otherLabel}</option>
       </select>
       {custom && (

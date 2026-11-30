@@ -210,7 +210,7 @@ export default function WeatherView({ profile, cached, onCache }) {
           <div className="intake-foot" style={{ marginTop: 14 }}>
             <Icon.clock size={18} />
             <span>Alerts read your real forecast, so "cover the faucets" shows up before the freeze —
-              not after. <Rich>Routine versions of these live in Home Care too.</Rich></span>
+              not after. <Rich>Routine versions of these live in Home Maintenance too.</Rich></span>
           </div>
         </>
       )}
