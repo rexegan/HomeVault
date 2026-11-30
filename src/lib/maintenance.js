@@ -36,7 +36,7 @@ const TASKS = [
     why: 'Silicone spray on springs, rollers and hinges keeps it quiet and extends spring life.' },
   { id: 'garage-reverse', months: 6, room: '2-Car Garage', title: 'Test garage door auto-reverse',
     why: 'Put a board under the door; it must reverse on contact. This is a child-safety check.' },
-  { id: 'caulk', months: 12, room: 'Primary Bath', title: 'Check tub & shower caulk',
+  { id: 'caulk', months: 12, room: 'Master Bath', title: 'Check tub & shower caulk',
     why: 'Cracked caulk lets water into the walls. Re-seal any gaps you find.' },
   { id: 'exterior-faucets', months: 12, room: 'Backyard', title: 'Winterize outdoor faucets',
     why: 'Disconnect hoses and cover spigots before the first freeze.' },

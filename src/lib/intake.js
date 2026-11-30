@@ -128,7 +128,7 @@ const SECTIONS = [
       ] },
       { label: 'Bedrooms & bathrooms (each)', items: [
         'Each bedroom — furniture, mattress, closet system?',
-        'Primary bedroom — safe, built-ins?',
+        'Master bedroom — safe, built-ins?',
         'Each bath — toilet, vanity, sink & faucet?',
         'Tub / shower, glass, exhaust fan?',
       ] },

@@ -30,10 +30,10 @@ export function buildSample(today) {
     // Dining
     ['Dining Room', 'Dining table', 'Restoration Hardware', d(-1500), '$3,200', null, 'Oak trestle, seats 8'],
     ['Dining Room', 'Chandelier / light fixture', 'Wayfair', d(-1450), '$449', null, ''],
-    // Primary Bedroom
-    ['Primary Bedroom', 'Mattress', 'Mattress Firm', d(-560), '$1,899', d(3090), 'King Purple hybrid, 10-yr warranty'],
-    ['Primary Bedroom', 'TV', 'Walmart', d(-900), '$478', d(-535), 'TCL 55" — warranty lapsed'],
-    ['Primary Bedroom', 'Ceiling fan', 'Home Depot', d(-2000), '$249', null, 'Hunter 60"'],
+    // Master Bedroom
+    ['Master Bedroom', 'Mattress', 'Mattress Firm', d(-560), '$1,899', d(3090), 'King Purple hybrid, 10-yr warranty'],
+    ['Master Bedroom', 'TV', 'Walmart', d(-900), '$478', d(-535), 'TCL 55" — warranty lapsed'],
+    ['Master Bedroom', 'Ceiling fan', 'Home Depot', d(-2000), '$249', null, 'Hunter 60"'],
     // Bedroom 2
     ['Bedroom 2', 'Mattress', 'Amazon', d(-800), '$649', d(2850), 'Full, memory foam'],
     ['Bedroom 2', 'Desk', 'IKEA', d(-400), '$229', null, 'Kids homework desk'],
@@ -41,8 +41,8 @@ export function buildSample(today) {
     ['Bedroom 3', 'Mattress', 'Costco', d(-750), '$599', d(2900), 'Queen, guest room'],
     ['Bedroom 3', 'Exercise equipment', 'Peloton', d(-1050), '$1,445', d(-320), 'Bike, warranty ended'],
     // Baths
-    ['Primary Bath', 'Bidet seat', 'Amazon', d(-320), '$399', d(410), 'Toto washlet'],
-    ['Primary Bath', 'Exhaust fan', 'Home Depot', d(-90), '$139', d(640), 'Panasonic WhisperQuiet'],
+    ['Master Bath', 'Bidet seat', 'Amazon', d(-320), '$399', d(410), 'Toto washlet'],
+    ['Master Bath', 'Exhaust fan', 'Home Depot', d(-90), '$139', d(640), 'Panasonic WhisperQuiet'],
     ['Bath 2', 'Faucet', 'Lowe\'s', d(-200), '$168', d(1625), 'Moen, lifetime finish warranty'],
     // Study
     ['Study', 'Computer / laptop', 'Apple', d(-430), '$1,999', d(665), 'MacBook Pro 14", AppleCare+'],
@@ -54,7 +54,7 @@ export function buildSample(today) {
     // Mudroom / closets
     ['Mudroom', 'Bench & cubbies', 'Local carpenter', d(-980), '$1,400', null, 'Custom built-in'],
     ['Hall Closet', 'Vacuum cleaner', 'Costco', d(-310), '$449', d(420), 'Dyson V15'],
-    ['Primary Closet', 'Safe', 'Academy', d(-1200), '$549', null, 'Fireproof document safe'],
+    ['Master Closet', 'Safe', 'Academy', d(-1200), '$549', null, 'Fireproof document safe'],
     // Garage
     ['2-Car Garage', 'Water heater', 'Home Depot', d(-1650), '$1,249', d(540), 'Rheem 50-gal gas, 6-yr tank warranty'],
     ['2-Car Garage', 'Garage door opener', 'Lowe\'s', d(-1250), '$329', d(210), 'LiftMaster belt drive'],
@@ -207,7 +207,7 @@ export function buildSample(today) {
       { kind: 'Flooring', where: 'Whole room', product: 'Shaw', colorName: 'Cut Pine',
         finish: 'Luxury vinyl plank (LVP)', qty: '546 sq ft', totalCost: '$2,648.10', notes: 'Paragon Plus · $4.85/sq ft' },
     ],
-    'Primary Bedroom': [
+    'Master Bedroom': [
       { kind: 'Paint', where: 'Whole room', product: 'Behr', grade: 'Premium Plus (Good)',
         colorName: 'Behr N510-2 Silver Screen', finish: 'Matte', store: 'Home Depot — Burleson',
         doneBy: 'Us', date: '09/03/2023', qty: '2 gal', totalCost: '$142.50' },
@@ -300,7 +300,7 @@ export function buildSample(today) {
     hvac: 'Outdoor disconnect on the north wall; switch in the hall closet', garageRelease: 'Red cord hangs from the opener rail',
     extinguishers: 'Kitchen, garage by the door, upstairs hall', detectors: '9 detectors — every bedroom, hall, kitchen, garage',
     firstAid: 'Hall closet top shelf; flashlights in the kitchen drawer', generator: 'Storage shed — pull-start, extension cord on the wall hook',
-    safe: 'Primary closet floor safe', alarm: 'SimpliSafe — phone is in the Pros list', attic: 'Hatch in the garage ceiling',
+    safe: 'Master closet floor safe', alarm: 'SimpliSafe — phone is in the Pros list', attic: 'Hatch in the garage ceiling',
     meet: 'The mailbox at the road', outOfTown: 'Aunt Carol — fictional (555) 010-0100', neighbor: 'The Hendersons next door — spare key',
     pets: 'Biscuit the beagle — vet is Cleburne Animal Clinic (fictional)',
   }

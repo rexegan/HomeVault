@@ -26,7 +26,16 @@ export function load() {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (parsed && Array.isArray(parsed.areas)) return parsed
+      if (parsed && Array.isArray(parsed.areas)) {
+        // The master suite used to be labelled "Primary"; rename rooms still carrying the old default names.
+        let renamed = false
+        for (const ar of parsed.areas) {
+          const m = /^Primary (Bedroom|Bath|Closet)$/.exec(ar.name || '')
+          if (m) { ar.name = 'Master ' + m[1]; renamed = true }
+        }
+        if (renamed) save(parsed)
+        return parsed
+      }
     }
   } catch (e) {
     console.warn('HomeVault: could not read saved data', e)

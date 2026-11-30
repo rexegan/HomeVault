@@ -14,6 +14,9 @@ const X = (f) => OX + f * FT
 const Y = (f) => OY + f * FT
 
 // name (lower-case) -> { x, y, w, h, kind?, vert? } in feet
+// Rooms are drawn by name. The master suite was once labelled "Primary", so both spellings find the same spot.
+const planKey = (name) => String(name || '').trim().toLowerCase().replace(/^master /, 'primary ')
+
 const PLAN = {
   // Backyard band (behind the house) with pool & shed on top
   'backyard':        { x: 0,  y: 0,  w: 74, h: 22, kind: 'yard' },
@@ -56,7 +59,7 @@ export default function Blueprint({ state, today, profile, onOpenArea, onAddArea
   const placed = []
   const unplaced = []
   for (const area of state.areas) {
-    const plan = PLAN[area.name.trim().toLowerCase()]
+    const plan = PLAN[planKey(area.name)]
     if (plan) placed.push({ area, plan })
     else unplaced.push(area)
   }
@@ -204,7 +207,7 @@ function RoomLabel({ area, plan, items, today }) {
         cls: ' n' + Math.min(items.length, 10) + (expired ? ' ring-danger' : soon ? ' ring-warn' : ''),
       }
     : null
-  const bpos = BADGE_POS[area.name.trim().toLowerCase()]
+  const bpos = BADGE_POS[planKey(area.name)]
   const bx = bpos ? X(bpos[0]) : X(x + w) - 15
   const by = bpos ? Y(bpos[1]) : Y(y) + 15
 
@@ -303,7 +306,7 @@ function RoomFixtures({ area, plan }) {
   const desk = (dx, dy, dw) => { R(dx, dy, dw, 2.2, 'bp-fx-soft'); Ci(dx + dw / 2, dy + 3.3, 0.65) }
   const rod = (a, b, c, d) => Ln(a, b, c, d)
 
-  switch (area.name.toLowerCase()) {
+  switch (planKey(area.name)) {
     case 'bedroom 2':
       bed(x + 4, y + 0.6, 5, 6.7, 'top'); closet(x + 0.5, y + h - 2.2, 5, 1.8)
       door(x + w, y + h - 2.4, 2.6, 270, 180); outlet(x + 0.15, y + 3); outlet(x + 0.15, y + 9); break
