@@ -34,6 +34,7 @@ import VehicleView, { VehicleForm } from './components/VehicleView.jsx'
 import EmergencyView from './components/EmergencyView.jsx'
 import ClaimKitView from './components/ClaimKitView.jsx'
 import BinderView from './components/BinderView.jsx'
+import StashView from './components/StashView.jsx'
 import { careTasks, careCounts } from './lib/maintenance.js'
 import { buildSample } from './lib/sample.js'
 import { INTAKE_QUESTIONS, INTAKE_TOTAL, KEY_FIELDS } from './lib/intake.js'
@@ -153,6 +154,17 @@ export default function App() {
     setHardware(data)
     try { localStorage.setItem('homevault:hardware:v3', JSON.stringify(data)) } catch { /* ignore */ }
   }
+  // "Where'd I put this?": things and the place they were put.
+  const [stash, setStash] = useState(() => {
+    try { const v = JSON.parse(localStorage.getItem('homevault:stash:v1') || '[]'); return Array.isArray(v) ? v : [] } catch { return [] }
+  })
+  useEffect(() => { try { localStorage.setItem('homevault:stash:v1', JSON.stringify(stash)) } catch { /* ignore */ } }, [stash])
+  const saveStash = (entryId, draft) => {
+    setStash((l) => entryId ? l.map((e) => (e.id === entryId ? { ...e, ...draft } : e)) : [...l, { ...draft, id: store.id('s'), added: new Date().toISOString().slice(0, 10) }])
+    flash('Saved')
+  }
+  const deleteStash = (entryId) => { setStash((l) => l.filter((e) => e.id !== entryId)); flash('Removed') }
+
   // Forms that list nearby stores can ask for the lookup before Local Hardware
   // has ever been opened. Uses the Home Profile address, same as that screen.
   const [storesBusy, setStoresBusy] = useState(false)
@@ -504,7 +516,7 @@ export default function App() {
   const liveItem = (id) => state.items.find((it) => it.id === id) || null
   const openItem = (id) => setModal({ type: 'itemDetail', itemId: id })
 
-  const titles = { search: 'Search', expiring: 'Warranties', report: 'Inventory report', intake: 'Home Profile', care: 'Home Maintenance', pros: 'My Pros', hardware: 'Local Hardware', referrals: 'Repair Referrals', allItems: 'Everything stored', rooms: 'Rooms & areas', scans: '3D Home Scans', lawn: 'Lawn & Landscape', forecast: 'Replacement forecast', vehicle: 'Vehicle', emergency: 'Emergency card', claim: 'Insurance claim kit', binder: 'Home binder', reminders: 'Calendar reminders', weather: 'Weather at home', civic: 'County / City', finance: 'Insurance / Taxes', money: 'Financial' }
+  const titles = { search: 'Search', stash: "Where'd I put this?", expiring: 'Warranties', report: 'Inventory report', intake: 'Home Profile', care: 'Home Maintenance', pros: 'My Pros', hardware: 'Local Hardware', referrals: 'Repair Referrals', allItems: 'Everything stored', rooms: 'Rooms & areas', scans: '3D Home Scans', lawn: 'Lawn & Landscape', forecast: 'Replacement forecast', vehicle: 'Vehicle', emergency: 'Emergency card', claim: 'Insurance claim kit', binder: 'Home binder', reminders: 'Calendar reminders', weather: 'Weather at home', civic: 'County / City', finance: 'Insurance / Taxes', money: 'Financial' }
 
   return (
     <div className="app">
@@ -535,7 +547,7 @@ export default function App() {
             <Icon.plus size={18} /> Add
           </button>
         )}
-        {(view.name === 'search' || view.name === 'expiring' || view.name === 'report' || view.name === 'intake' || view.name === 'care' || view.name === 'pros' || view.name === 'hardware' || view.name === 'referrals' || view.name === 'allItems' || view.name === 'rooms' || view.name === 'scans' || view.name === 'lawn' || view.name === 'vehicle' || view.name === 'emergency' || view.name === 'claim' || view.name === 'binder' || view.name === 'forecast' || view.name === 'reminders' || view.name === 'weather' || view.name === 'civic' || view.name === 'finance' || view.name === 'money') && (
+        {(view.name === 'search' || view.name === 'stash' || view.name === 'expiring' || view.name === 'report' || view.name === 'intake' || view.name === 'care' || view.name === 'pros' || view.name === 'hardware' || view.name === 'referrals' || view.name === 'allItems' || view.name === 'rooms' || view.name === 'scans' || view.name === 'lawn' || view.name === 'vehicle' || view.name === 'emergency' || view.name === 'claim' || view.name === 'binder' || view.name === 'forecast' || view.name === 'reminders' || view.name === 'weather' || view.name === 'civic' || view.name === 'finance' || view.name === 'money') && (
           <div className="brand" style={{ fontSize: 18 }}>{titles[view.name]}</div>
         )}
       </header>
@@ -551,6 +563,10 @@ export default function App() {
               <button className="stat as-btn" onClick={() => setView({ name: 'rooms' })}>
                 <div className="n">{state.areas.length}</div>
                 <div className="l">Rooms &amp; areas</div>
+              </button>
+              <button className="stat as-btn stat-tool" onClick={() => setView({ name: 'stash' })}>
+                <div className="n">🔎</div>
+                <div className="l">Where'd I put this?</div>
               </button>
               <button className={'stat as-btn' + (dashTotals.soon ? ' alert' : '')} onClick={() => setView({ name: 'expiring' })}>
                 <div className="n">{dashTotals.soon}</div>
@@ -568,6 +584,8 @@ export default function App() {
                 <div className="n">🌤️</div>
                 <div className="l">Weather &amp; maintenance</div>
               </button>
+              {/* Insurance / Taxes and Financial always sit side by side, in that order. */}
+              <span className="dash-pair">
               <button className="stat as-btn stat-tool" onClick={() => setView({ name: 'finance' })}>
                 <div className="n">🛡️</div>
                 <div className="l">Insurance / Taxes</div>
@@ -576,6 +594,7 @@ export default function App() {
                 <div className="n">💵</div>
                 <div className="l">Financial</div>
               </button>
+              </span>
             </div>
 
             <div className="home-grid">
@@ -780,6 +799,10 @@ export default function App() {
 
         {view.name === 'search' && (
           <SearchView state={state} today={today} query={query} setQuery={setQuery} onOpenItem={openItem} />
+        )}
+
+        {view.name === 'stash' && (
+          <StashView state={state} stash={stash} today={today} onSave={saveStash} onDelete={deleteStash} onOpenItem={openItem} />
         )}
 
         {view.name === 'expiring' && (

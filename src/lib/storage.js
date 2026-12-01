@@ -13,7 +13,7 @@ import { defaultAreas } from './defaults.js'
 const KEY = 'homevault:v2'
 
 let counter = 0
-function id(prefix) {
+export function id(prefix) {
   counter += 1
   const rand = (typeof crypto !== 'undefined' && crypto.getRandomValues)
     ? crypto.getRandomValues(new Uint32Array(1))[0]
