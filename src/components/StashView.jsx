@@ -72,7 +72,7 @@ export default function StashView({ state, stash, today, onSave, onDelete, onOpe
       </div>
 
       <button className="btn stash-add" onClick={() => setEditing({ what: q })}>
-        <Icon.plus size={18} /> {q ? `Write down where "${q}" is` : 'Write down where something is'}
+        <Icon.plus size={18} /> {q ? `Tell me where you put "${q}"` : 'Tell me where you put this'}
       </button>
 
       {q && mine.length === 0 && vault.length === 0 && (
@@ -161,7 +161,7 @@ function StashForm({ entry, areas, onSave, onDelete, onClose }) {
   }
 
   return (
-    <Sheet title={editing ? 'Where it is' : 'Write down where it is'} onClose={onClose}
+    <Sheet title={editing ? 'Where it is' : 'Tell me where you put this'} onClose={onClose}
       footer={
         <>
           {onDelete && (
