@@ -1881,3 +1881,33 @@ button.fin-entry.fc-row { width: 100%; font: inherit; color: inherit; text-align
 .pin-photo img { width: 100%; height: auto; display: block; }
 .pin-dot { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(43, 122, 75, 0.9);
   border: 3px solid #fff; box-shadow: 0 0 0 3px rgba(43, 122, 75, 0.35), 0 2px 8px rgba(0, 0, 0, 0.35); pointer-events: none; }
+
+/* Start here: the Home Profile leads the home page until it is finished */
+.start-here { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; cursor: pointer; margin: 0 0 14px;
+  padding: 14px 18px; border-radius: 16px; border: 2px solid var(--brand); background: linear-gradient(180deg, #f3faf4, #e7f3ea);
+  box-shadow: 0 2px 10px rgba(31, 92, 57, 0.14); font: inherit; color: var(--ink); }
+.start-here.fresh { padding: 20px 22px; background: linear-gradient(180deg, #2f824c, #1f5c39); color: #fff; border-color: #1f5c39; }
+.start-here:active { transform: scale(0.995); }
+.sh-badge { flex-shrink: 0; background: var(--brand); color: #fff; font-weight: 800; font-size: 13px; letter-spacing: 0.6px; text-transform: uppercase;
+  padding: 8px 14px; border-radius: 999px; }
+.start-here.fresh .sh-badge { background: #fff; color: var(--brand-dark); font-size: 15px; padding: 10px 18px; }
+.sh-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sh-body strong { font-size: 18px; font-weight: 800; color: var(--brand-dark); }
+.start-here.fresh .sh-body strong { font-size: 22px; color: #fff; }
+.sh-sub { font-size: 14.5px; line-height: 1.4; color: var(--ink-soft); }
+.start-here.fresh .sh-sub { color: rgba(255, 255, 255, 0.92); font-size: 15.5px; }
+.sh-meter { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.sh-bar { flex: 1; max-width: 420px; height: 9px; border-radius: 99px; background: rgba(31, 92, 57, 0.15); overflow: hidden; }
+.start-here.fresh .sh-bar { background: rgba(255, 255, 255, 0.3); }
+.sh-fill { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+.start-here.fresh .sh-fill { background: #fff; }
+.sh-n { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--brand-dark); }
+.start-here.fresh .sh-n { color: #fff; }
+.sh-go { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; background: var(--brand); color: #fff; font-weight: 800; font-size: 15px;
+  padding: 10px 16px; border-radius: 12px; }
+.start-here.fresh .sh-go { background: #fff; color: var(--brand-dark); font-size: 17px; padding: 12px 20px; }
+@media (max-width: 640px) {
+  .start-here { flex-wrap: wrap; gap: 10px; }
+  .sh-go { width: 100%; justify-content: center; }
+}
+@media print { .start-here { display: none !important; } }

@@ -555,6 +555,25 @@ export default function App() {
       <main className={'content' + (view.name === 'home' ? ' wide' : '')}>
         {view.name === 'home' && (
           <>
+            {/* Home Profile is where loading the house in begins, so it leads the page until it is finished. */}
+            {intakeDone < INTAKE_TOTAL && (
+              <button className={'start-here' + (intakeDone === 0 ? ' fresh' : '')} onClick={() => setView({ name: 'intake' })}>
+                <span className="sh-badge">{intakeDone === 0 ? 'Start here' : 'Keep going'}</span>
+                <span className="sh-body">
+                  <strong>{intakeDone === 0 ? 'Start with your Home Profile' : 'Finish your Home Profile'}</strong>
+                  <span className="sh-sub">
+                    {intakeDone === 0
+                      ? 'Tell HomeVault about your home first: the address, the systems, each room. Maintenance, the forecast, local stores and your county offices all fill in from it.'
+                      : `${intakeDone} of ${INTAKE_TOTAL} answered. The more you fill in, the more HomeVault can do for you.`}
+                  </span>
+                  <span className="sh-meter">
+                    <span className="sh-bar"><span className="sh-fill" style={{ width: (INTAKE_TOTAL ? (intakeDone / INTAKE_TOTAL * 100) : 0) + '%' }} /></span>
+                    <span className="sh-n">{intakeDone} / {INTAKE_TOTAL}</span>
+                  </span>
+                </span>
+                <span className="sh-go">{intakeDone === 0 ? 'Start' : 'Continue'} <Icon.chevron size={20} /></span>
+              </button>
+            )}
             <div className="dash">
               <button className="stat as-btn" onClick={() => setView({ name: 'allItems' })}>
                 <div className="n">{state.items.length}</div>
@@ -689,7 +708,7 @@ export default function App() {
               </aside>
 
               <aside className="home-rail rail-right">
-            <button className="profile-card" onClick={() => setView({ name: 'intake' })}>
+            {intakeDone >= INTAKE_TOTAL && <button className="profile-card" onClick={() => setView({ name: 'intake' })}>
               <span className="profile-icon"><Icon.book size={22} /></span>
               <span className="profile-body">
                 <strong>Home Profile</strong>
@@ -700,7 +719,7 @@ export default function App() {
                 </span>
               </span>
               <span className="profile-chev"><Icon.chevron size={20} /></span>
-            </button>
+            </button>}
 
             <button className="profile-card" onClick={() => setView({ name: 'emergency' })}>
               <span className="profile-icon emerg-icon"><Icon.shield size={22} /></span>
