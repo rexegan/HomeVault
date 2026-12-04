@@ -149,7 +149,7 @@ function ProviderPicker({ id, cat, loc, label, value, onChange }) {
         <option value="__other">Someone else…</option>
       </select>
       {custom && (
-        <input type="text" value={value.trim()} style={{ marginTop: 8 }}
+        <input type="text" value={value === ' ' ? '' : value.replace(/^ /, '')} style={{ marginTop: 8 }}
           placeholder="Type the provider's name" onChange={(e) => onChange(e.target.value || ' ')} />
       )}
       {(hit || check) && (

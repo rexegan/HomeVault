@@ -25,7 +25,7 @@ function Select({ id, label, value, options, onChange, allowOther = true }) {
         {allowOther && <option value="__other">Other…</option>}
       </select>
       {custom && (
-        <input type="text" value={value.trim()} style={{ marginTop: 8 }} autoFocus
+        <input type="text" value={value === ' ' ? '' : value.replace(/^ /, '')} style={{ marginTop: 8 }} autoFocus
           placeholder="Type it in" onChange={(e) => onChange(e.target.value || ' ')} />
       )}
     </div>

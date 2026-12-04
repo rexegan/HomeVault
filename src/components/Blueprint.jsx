@@ -1,6 +1,7 @@
 import { Icon } from '../lib/icons.jsx'
 import { itemsForArea, warrantyStatus } from '../lib/storage.js'
 import { homeFacts } from '../lib/intake.js'
+import { KITS, kitsForArea } from '../lib/roomKits.js'
 
 // A to-scale architectural blueprint of the default home (see docs/sample-floor-plan).
 // Rooms are matched to saved areas by name and are tappable to open what's stored
@@ -55,7 +56,7 @@ const BADGE_POS = {
   'primary closet': [65.6, 43.6], 'foyer': [61, 55], 'study': [67, 68.5],
 }
 
-export default function Blueprint({ state, today, profile, onOpenArea, onAddArea, onOpenProfile }) {
+export default function Blueprint({ state, today, profile, kits, onOpenKit, onOpenArea, onAddArea, onOpenProfile }) {
   const placed = []
   const unplaced = []
   for (const area of state.areas) {
@@ -136,6 +137,17 @@ export default function Blueprint({ state, today, profile, onOpenArea, onAddArea
         <text className="bp-front" x={X(38)} y={Y(HY1) + 28} textAnchor="middle" fontSize="10">FRONT OF HOME</text>
         <North cx={X(HX1) + 30} cy={Y(HY0) + 6} />
         <ScaleBar x={X(HX0)} y={Y(HY1) + 44} />
+        {/* Rx, chemicals and safe markers: tap one to open that room's list directly */}
+        {onOpenKit && placed.map(({ area, plan }) => {
+          // Start in the room's top-left corner, stepping aside if the item-count badge already sits there.
+          const bp = BADGE_POS[planKey(area.name)]
+          const bx = bp ? X(bp[0]) : X(plan.x + plan.w) - 15, by = bp ? Y(bp[1]) : Y(plan.y) + 15
+          const clash = Math.abs(bx - (X(plan.x) + 24)) < 36 && Math.abs(by - (Y(plan.y) + 21)) < 30
+          return kitsForArea(area, kits).map((k, n) => (
+            <KitMark key={area.id + '-' + k} kind={k} x={X(plan.x) + 8 + (clash ? 36 : 0) + n * 38} y={Y(plan.y) + 8}
+              label={KITS[k].name + ' in ' + area.name} onOpen={() => onOpenKit(k, area.id)} />
+          ))
+        })}
       </svg>
 
       {unplaced.length > 0 && (
@@ -160,6 +172,28 @@ export default function Blueprint({ state, today, profile, onOpenArea, onAddArea
         <Icon.plus size={18} /> Add a room or area
       </button>
     </div>
+  )
+}
+
+// A small tappable marker in a room's corner: Rx, the hazard skull, or a safe.
+function KitMark({ kind, x, y, label, onOpen }) {
+  const open = (e) => { e.stopPropagation(); onOpen() }
+  return (
+    <g className={'bp-kit ' + kind} transform={`translate(${x}, ${y}) scale(1.25)`} onClick={open} role="button" aria-label={label} tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') open(e) }}>
+      <title>{label}</title>
+      {kind === 'safe' ? (
+        <>
+          <rect width="24" height="20" rx="3" />
+          <circle cx="10" cy="10" r="4.6" /><line x1="10" y1="5.4" x2="10" y2="7.6" /><line x1="18.5" y1="6" x2="18.5" y2="14" />
+        </>
+      ) : (
+        <>
+          <rect width="26" height="20" rx="5" />
+          <text x="13" y={kind === 'chem' ? 15.5 : 14.5} textAnchor="middle">{kind === 'chem' ? '\u2620' : 'Rx'}</text>
+        </>
+      )}
+    </g>
   )
 }
 

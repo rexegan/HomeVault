@@ -4,6 +4,7 @@ import { Icon } from '../lib/icons.jsx'
 import { itemsForArea, warrantyStatus, formatPrice } from '../lib/storage.js'
 import { suggestionsFor } from '../lib/suggestions.js'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { KITS, kitsForArea, kitsOffered } from '../lib/roomKits.js'
 
 
 // Detail screen for one room / area: a dropdown-first "Add to this area" and a
@@ -16,7 +17,7 @@ const POOL_LABELS = [
   ['features', 'Water features'], ['notes', 'Notes'],
 ]
 
-export default function AreaView({ state, area, today, poolValues, finishEntries, onAddFinish, onEditFinish, vehicles = [], homeAddress, weatherCoords, poolCare = [], onAddPro, onAddVehicle, onOpenVehicle, onEditArea, onQuickAdd, onOpenItem }) {
+export default function AreaView({ state, area, today, poolValues, finishEntries, onAddFinish, onEditFinish, vehicles = [], homeAddress, weatherCoords, poolCare = [], onAddPro, onAddVehicle, onOpenVehicle, onEditArea, onQuickAdd, onOpenItem, kits, onOpenKit }) {
   const isPool = area.variant === 'pool' || /swimming pool/i.test(area.name)
   const poolRows = isPool
     ? POOL_LABELS.map(([k, l]) => [l, (poolValues?.[k] || '').trim()]).filter(([, val]) => val)
@@ -39,6 +40,25 @@ export default function AreaView({ state, area, today, poolValues, finishEntries
         </div>
         <button className="edit" onClick={onEditArea}><Icon.edit size={18} /> Edit</button>
       </div>
+
+      {onOpenKit && (kitsForArea(area, kits).length > 0 || kitsOffered(area, kits).length > 0) && (
+        <div className="kit-row">
+          {kitsForArea(area, kits).map((k) => {
+            const n = (kits?.[k]?.[area.id] || []).length
+            return (
+              <button type="button" className={'kit-btn ' + k} key={k} onClick={() => onOpenKit(k)}>
+                <span className="kit-ico" aria-hidden="true">{k === 'rx' ? 'Rx' : KITS[k].icon}</span>
+                <span className="kit-txt"><strong>{KITS[k].name}</strong>
+                  <span className="kit-n">{n ? n + ' listed' : 'Nothing listed yet. Tap to start.'}</span></span>
+                <span className="profile-chev"><Icon.chevron size={18} /></span>
+              </button>
+            )
+          })}
+          {kitsOffered(area, kits).map((k) => (
+            <button type="button" className="kit-add" key={k} onClick={() => onOpenKit(k)}>+ Add a {KITS[k].name.toLowerCase()} to this room</button>
+          ))}
+        </div>
+      )}
 
       {isPool && (
         <div className="pool-split">
@@ -116,7 +136,7 @@ export default function AreaView({ state, area, today, poolValues, finishEntries
                       {[e.where, e.colorName || e.product].filter(Boolean).join(' — ') || 'Entry'}
                     </span>
                     <span className="fe-sub">
-                      {[e.product && e.colorName ? e.product : '', e.grade, e.finish, e.doneBy && 'by ' + e.doneBy, e.files?.length && '📎 receipt']
+                      {[e.product && e.colorName ? e.product : '', e.grade, e.finishType, e.finish, e.doneBy && 'by ' + e.doneBy, e.files?.length && '📎 receipt', e.photos?.length && '📷 ' + e.photos.length]
                         .filter(Boolean).join(' · ')}
                     </span>
                   </span>

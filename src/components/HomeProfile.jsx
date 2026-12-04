@@ -156,7 +156,7 @@ function Field({ item, value, onChange, isFiled, onFile, onAddPro }) {
             <option value="__other">Other…</option>
           </select>
           {custom && (
-            <input type="text" value={value.trim()} style={{ marginTop: 8 }}
+            <input type="text" value={value === ' ' ? '' : value.replace(/^ /, '')} style={{ marginTop: 8 }}
               placeholder="Type it in" onChange={(e) => onChange(e.target.value || ' ')} />
           )}
         </>

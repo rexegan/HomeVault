@@ -1911,3 +1911,33 @@ button.fin-entry.fc-row { width: 100%; font: inherit; color: inherit; text-align
   .sh-go { width: 100%; justify-content: center; }
 }
 @media print { .start-here { display: none !important; } }
+
+/* Room lists: medicine cabinet, chemicals, safe */
+.sheet-head h3 { flex: 1 1 auto; min-width: 0; }
+.sheet-head-extra { flex-shrink: 0; margin: 0 10px; }
+.poison-pill { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.15; text-decoration: none; background: #fff3c4; border: 2px solid #1a1a1a;
+  border-radius: 10px; padding: 5px 10px; color: #1a1a1a; }
+.poison-pill .pp-k { font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+.poison-pill .pp-n { font-size: 15px; font-weight: 800; color: #a3261b; white-space: nowrap; }
+.kit-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; align-items: center; }
+.kit-btn { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow); }
+.kit-btn:active { transform: scale(0.99); }
+.kit-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
+.kit-btn.rx .kit-ico { background: #e6f0fb; color: #1c5fb8; font-weight: 800; font-size: 19px; font-style: italic; border: 2px solid #1c5fb8; }
+.kit-btn.chem .kit-ico { background: #f6c400; border: 2px solid #1a1a1a; }
+.kit-btn.safe .kit-ico { background: #dfe3e7; border: 2px solid #4a5560; }
+.kit-txt { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.kit-txt strong { font-size: 16px; }
+.kit-n { font-size: 13px; color: var(--ink-soft); }
+.kit-add { font: inherit; font-size: 13.5px; font-weight: 700; color: var(--brand-dark); background: none; border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+.kit-total { background: var(--bg-2); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; font-size: 14.5px; }
+.kit-entry .fe-title { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }
+.kit-pick { background: #f3faf4; border: 1px solid var(--brand); border-radius: 12px; padding: 10px 12px; }
+.bp-kit { cursor: pointer; }
+.bp-kit rect { stroke-width: 1.6; }
+.bp-kit text { font-weight: 800; font-size: 12px; pointer-events: none; }
+.bp-kit.rx rect { fill: #fff; stroke: #1c5fb8; } .bp-kit.rx text { fill: #1c5fb8; font-style: italic; }
+.bp-kit.chem rect { fill: #f6c400; stroke: #1a1a1a; } .bp-kit.chem text { fill: #1a1a1a; font-size: 14px; }
+.bp-kit.safe rect { fill: #4a5560; stroke: #1f262c; }
+.bp-kit.safe circle { fill: none; stroke: #fff; stroke-width: 1.6; } .bp-kit.safe line { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }

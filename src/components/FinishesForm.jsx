@@ -126,10 +126,22 @@ function inferFloorCategory(text) {
 const GENERIC_TIERS = ['Economy / builder grade', 'Standard', 'Premium', 'Ultra-premium', 'Contractor grade', 'Primer', 'Specialty / cabinet & trim']
 const SHEENS = ['Flat', 'Matte', 'Low-luster / Velvet', 'Eggshell', 'Satin', 'Pearl', 'Semi-gloss', 'Gloss', 'High-gloss']
 
+// What kind of coating it is, as distinct from how shiny it is. Each group reads A to Z in the form.
+const az = (list) => [...list].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+const FINISH_TYPES = [
+  { label: 'Paint', options: az(['Latex / acrylic paint', 'Oil-based (alkyd) paint', 'Enamel', 'Chalk paint', 'Milk paint', 'Primer', 'Epoxy coating',
+    'Limewash / whitewash', 'Elastomeric (masonry) paint', 'Cabinet & trim enamel']) },
+  { label: 'Stain', options: az(['Oil-based stain', 'Water-based stain', 'Gel stain', 'Deck & fence stain — transparent', 'Deck & fence stain — semi-transparent',
+    'Deck & fence stain — solid color', 'Wood conditioner (pre-stain)']) },
+  { label: 'Clear finish', options: az(['Oil-based polyurethane', 'Water-based polyurethane', 'Varathane polyurethane', 'Minwax Polycrylic', 'Wipe-on polyurethane',
+    'Spar urethane (exterior)', 'Varnish', 'Lacquer', 'Shellac', 'Conversion varnish', 'Hardwax oil (Rubio Monocoat, Osmo)', 'Oil finish', 'Tung oil', 'Danish oil',
+    'Linseed oil', 'Teak oil', 'Penetrating oil sealer', 'Paste wax', 'Sanding sealer', 'Aluminum-oxide factory finish']) },
+]
+
 const COLOR_LABEL = {
-  'Paint': ['Color name or code', 'e.g. SW 7029 Agreeable Gray'],
+  'Paint': ['Paint or stain color — code', 'e.g. Agreeable Gray — SW 7029, or Early American — 230'],
   'Wallpaper': ['Pattern name or number', 'Pattern, colorway & roll count'],
-  'Flooring': ['Color / style — name or code', 'e.g. Cut Pine, Tahoe Taupe'],
+  'Flooring': ['Color or stain color — code', 'e.g. Cut Pine, or Provincial — 211'],
   'Tile / backsplash': ['Color / style — name or code', 'e.g. Arctic White 3x6'],
 }
 
@@ -182,7 +194,7 @@ export function Select({ id, label, value, options, groups, onChange, otherLabel
         <option value="__other">{otherLabel}</option>
       </select>
       {custom && (
-        <input type="text" value={value.trim()} style={{ marginTop: 8 }}
+        <input type="text" value={value === ' ' ? '' : value.replace(/^ /, '')} style={{ marginTop: 8 }}
           placeholder="Type it in" onChange={(e) => onChange(e.target.value || ' ')} />
       )}
     </div>
@@ -247,6 +259,7 @@ const PRO_TRADE = { 'Paint': 'Painter', 'Wallpaper': 'Painter', 'Flooring': 'Flo
   'Countertops': 'General contractor', 'Trim / molding': 'Handyman', 'Hardware': 'Handyman' }
 
 export default function FinishesForm({ area, entry, nearbyStores = [], pros = [], knownPeople = [], onAddPro, onSave, onDelete, onClose }) {
+  const [photoBusy, setPhotoBusy] = useState(false)
   const [draft, setDraft] = useState(() => {
     const d = { kind: 'Paint', ...parseQty(entry?.qty), ...entry }
     if (d.kind === 'Flooring' && !d.floorCategory && d.finish) d.floorCategory = inferFloorCategory(d.finish)
@@ -389,8 +402,12 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
 
       <TextField id="fx-colorName" label={(COLOR_LABEL[kind] || ['Color / pattern — name & code'])[0]} value={v('colorName')}
         onChange={(val) => set('colorName', val)} opt={{ hint: (COLOR_LABEL[kind] || ['', 'e.g. color name and code'])[1] }} />
+      {(kind === 'Paint' || kind === 'Flooring') && (
+        <Select id="fx-finishType" label={kind === 'Paint' ? 'Type of finish' : 'Finish on the floor'} value={v('finishType')} groups={FINISH_TYPES}
+          onChange={(val) => set('finishType', val)} otherLabel="Another finish…" />
+      )}
       {kind === 'Paint' ? (
-        <Select id="fx-finish" label="Sheen type" value={v('finish')} options={SHEENS}
+        <Select id="fx-finish" label="Sheen" value={v('finish')} options={SHEENS}
           onChange={(val) => set('finish', val)} otherLabel="Another sheen…" />
       ) : kind === 'Flooring' ? null : (
         <TextField id="fx-finish" label="Sheen / type" value={v('finish')}
@@ -458,6 +475,34 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
       </div>
       <TextField id="fx-notes" label="Notes to match it later" value={v('notes')}
         onChange={(val) => set('notes', val)} opt={{ hint: 'Grout color, texture, leftover cans…' }} />
+
+      <div className="field">
+        <label>Photos{kind === 'Flooring' ? ' of the floor, the wood or the box label' : kind === 'Paint' ? ' of the room, the can or the color chip' : ''}</label>
+        {(draft.photos || []).length > 0 && (
+          <div className="attach-list">
+            {draft.photos.map((f) => (
+              <div className="attach" key={f.id}>
+                <span className="th"><FileThumb file={f} /></span>
+                <span className="nm">{f.name}</span>
+                <button type="button" className="rm" onClick={() => set('photos', draft.photos.filter((x) => x.id !== f.id))} aria-label="Remove">×</button>
+              </div>
+            ))}
+          </div>
+        )}
+        <label className="add-file" style={{ marginTop: (draft.photos || []).length ? 8 : 0 }}>
+          <Icon.plus size={18} /> {photoBusy ? 'Adding…' : 'Add photos'}
+          <input type="file" accept="image/*" multiple onChange={async (e) => {
+            const picked = Array.from(e.target.files || []); e.target.value = ''
+            if (!picked.length) return
+            setPhotoBusy(true)
+            try {
+              const saved = []
+              for (const f of picked) saved.push(await saveFile(f))
+              setDraft((d) => ({ ...d, photos: [...(d.photos || []), ...saved] }))
+            } catch (err) { console.warn('Could not save photo', err) } finally { setPhotoBusy(false) }
+          }} />
+        </label>
+      </div>
     </Sheet>
   )
 }

@@ -35,6 +35,8 @@ import EmergencyView from './components/EmergencyView.jsx'
 import ClaimKitView from './components/ClaimKitView.jsx'
 import BinderView from './components/BinderView.jsx'
 import StashView from './components/StashView.jsx'
+import RoomKit from './components/RoomKit.jsx'
+import { KITS } from './lib/roomKits.js'
 import { careTasks, careCounts } from './lib/maintenance.js'
 import { buildSample } from './lib/sample.js'
 import { INTAKE_QUESTIONS, INTAKE_TOTAL, KEY_FIELDS } from './lib/intake.js'
@@ -164,6 +166,24 @@ export default function App() {
     flash('Saved')
   }
   const deleteStash = (entryId) => { setStash((l) => l.filter((e) => e.id !== entryId)); flash('Removed') }
+
+  // Room lists: medicine cabinet (rx), chemicals (chem) and safe, as { kind: { areaId: [entries] } }.
+  const [kits, setKits] = useState(() => {
+    try { const v = JSON.parse(localStorage.getItem('homevault:kits:v1') || '{}'); return v && typeof v === 'object' ? v : {} } catch { return {} }
+  })
+  useEffect(() => { try { localStorage.setItem('homevault:kits:v1', JSON.stringify(kits)) } catch { /* ignore */ } }, [kits])
+  const saveKitEntry = (kind, areaId, entryId, draft) => {
+    setKits((all) => {
+      const list = all[kind]?.[areaId] || []
+      const next = entryId ? list.map((e) => (e.id === entryId ? { ...e, ...draft } : e)) : [...list, { ...draft, id: store.id('k') }]
+      return { ...all, [kind]: { ...(all[kind] || {}), [areaId]: next } }
+    })
+    flash('Saved')
+  }
+  const deleteKitEntry = (kind, areaId, entryId) => {
+    setKits((all) => ({ ...all, [kind]: { ...(all[kind] || {}), [areaId]: (all[kind]?.[areaId] || []).filter((e) => e.id !== entryId) } }))
+    flash('Removed')
+  }
 
   // Forms that list nearby stores can ask for the lookup before Local Hardware
   // has ever been opened. Uses the Home Profile address, same as that screen.
@@ -622,6 +642,8 @@ export default function App() {
                   state={state}
                   today={today}
                   profile={intake}
+                  kits={kits}
+                  onOpenKit={(kind, areaId) => setModal({ type: 'kit', kind, areaId })}
                   onOpenArea={(areaId) => setView({ name: 'area', areaId })}
                   onAddArea={(zone) => setModal({ type: 'area', area: null, zone })}
                   onOpenProfile={() => setView({ name: 'intake' })}
@@ -796,6 +818,8 @@ export default function App() {
 
         {view.name === 'area' && currentArea && (
           <AreaView
+            kits={kits}
+            onOpenKit={(kind) => setModal({ type: 'kit', kind, areaId: currentArea.id })}
             state={state}
             area={currentArea}
             today={today}
@@ -966,6 +990,13 @@ export default function App() {
           onDelete={removeItem}
           onClose={() => setModal(null)}
         />
+      )}
+      {modal?.type === 'kit' && KITS[modal.kind] && store.areaById(state, modal.areaId) && (
+        <RoomKit kit={KITS[modal.kind]} area={store.areaById(state, modal.areaId)} today={today}
+          entries={kits[modal.kind]?.[modal.areaId] || []}
+          onSave={(entryId, draft) => saveKitEntry(modal.kind, modal.areaId, entryId, draft)}
+          onDelete={(entryId) => deleteKitEntry(modal.kind, modal.areaId, entryId)}
+          onClose={() => setModal(null)} />
       )}
       {modal?.type === 'itemDetail' && liveItem(modal.itemId) && (
         <ItemDetail

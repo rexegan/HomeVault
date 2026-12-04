@@ -5,7 +5,7 @@ import Blueprint from './Blueprint.jsx'
 
 // Home screen: an architectural blueprint of the house. Each room is tappable and
 // shows how many things are stored there, with a badge when a warranty is due.
-export default function FloorPlan({ state, today, profile, onOpenArea, onAddArea, onOpenProfile }) {
+export default function FloorPlan({ state, today, profile, kits, onOpenKit, onOpenArea, onAddArea, onOpenProfile }) {
   const { name, facts } = homeFacts(profile)
 
   return (
@@ -22,7 +22,7 @@ export default function FloorPlan({ state, today, profile, onOpenArea, onAddArea
         )}
       </div>
 
-      <Blueprint state={state} today={today} profile={profile} onOpenArea={onOpenArea} onAddArea={onAddArea} onOpenProfile={onOpenProfile} />
+      <Blueprint state={state} today={today} profile={profile} kits={kits} onOpenKit={onOpenKit} onOpenArea={onOpenArea} onAddArea={onAddArea} onOpenProfile={onOpenProfile} />
     </>
   )
 }
