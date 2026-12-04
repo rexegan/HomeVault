@@ -6,6 +6,7 @@ import { Select, TextField } from './FinishesForm.jsx'
 import MultiSelect from './MultiSelect.jsx'
 import FileThumb from './FileThumb.jsx'
 import { POISON_CONTROL } from '../lib/roomKits.js'
+import { fieldsOf, listOfBy, k as listKey } from '../lib/lists.js'
 
 // One room's medicine cabinet, chemicals shelf or safe: the list of what is in
 // it, and the form for adding or changing one thing. Which fields appear comes
@@ -85,6 +86,11 @@ function KitForm({ kit, area, entry, poison, onSave, onDelete, onCancel, onClose
   const clean = () => { const out = { ...draft }; for (const [k] of kit.fields) if (typeof out[k] === 'string') out[k] = out[k].trim(); return out }
   const hasSomething = kit.fields.some(([k]) => v(k).trim())
 
+  // The choices as changed in Settings. A quick-pick added there fills in just the name.
+  const fields = fieldsOf('kit::' + kit.key, kit.fields)
+  const picks = kit.pick ? listOfBy(listKey('kit', kit.key, 'pick'), kit.pick.options, (o) => o.label,
+    (text, orig) => ({ label: text, fill: orig ? orig.fill : { name: text } })) : []
+
   return (
     <Sheet title={(editing ? 'Edit' : kit.add) + ' · ' + area.name} onClose={onClose} headExtra={poison}
       footer={
@@ -100,15 +106,15 @@ function KitForm({ kit, area, entry, poison, onSave, onDelete, onCancel, onClose
         <div className="intake-field kit-pick" style={{ marginBottom: 14 }}>
           <label htmlFor="kit-pick"><span className="q">{kit.pick.label}</span></label>
           <select id="kit-pick" value=""
-            onChange={(e) => { const o = kit.pick.options.find((x) => x.label === e.target.value); if (o) setDraft((d) => ({ ...d, ...o.fill })) }}>
+            onChange={(e) => { const o = picks.find((x) => x.label === e.target.value); if (o) setDraft((d) => ({ ...d, ...o.fill })) }}>
             <option value="">Pick one to fill in the basics…</option>
-            {kit.pick.options.map((o) => <option key={o.label} value={o.label}>{o.label}</option>)}
+            {picks.map((o) => <option key={o.label} value={o.label}>{o.label}</option>)}
           </select>
           <div className="hint" style={{ marginTop: 6 }}>{kit.pick.hint} Not in the list? Just type it in below.</div>
         </div>
       )}
 
-      {kit.fields.map(([k, label, opt]) => (
+      {fields.map(([k, label, opt]) => (
         opt.multi ? <div key={k} style={{ marginBottom: 12 }}><MultiSelect id={'kit-' + k} label={label} value={v(k)} options={opt.multi} onChange={(val) => set(k, val)} /></div>
           : opt.options ? <Select key={k} id={'kit-' + k} label={label} value={v(k)} options={opt.options} keepOrder={!!opt.keepOrder} onChange={(val) => set(k, val)} otherLabel="Something else…" />
             : <TextField key={k} id={'kit-' + k} label={label} value={v(k)} onChange={(val) => set(k, val)} opt={opt} />

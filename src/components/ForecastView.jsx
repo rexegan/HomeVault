@@ -152,7 +152,7 @@ export default function ForecastView({ state, finishes, today, onOpenItem }) {
                   <span className="fe-body">
                     <span className="fe-title">{[e.kind, e.where && '— ' + e.where].filter(Boolean).join(' ')}</span>
                     <span className="fe-sub">
-                      {[e.product, e.grade, e.colorName, e.finish, e.qty, e.store && 'from ' + e.store, e.doneBy && 'by ' + e.doneBy].filter(Boolean).join(' · ') || 'No details recorded'}
+                      {[e.product, e.grade, e.colorName, e.finish, e.tileSize, e.qty, e.store && 'from ' + e.store, e.doneBy && 'by ' + e.doneBy].filter(Boolean).join(' · ') || 'No details recorded'}
                     </span>
                     {e.notes && <span className="fe-sub">{e.notes}</span>}
                   </span>

@@ -6,6 +6,7 @@ import { newProId } from '../lib/storage.js'
 import FileThumb from './FileThumb.jsx'
 import { ocrImage, parseBusinessCard } from '../lib/scan.js'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { listOf } from '../lib/lists.js'
 
 // My Pros: everyone who works on your house — with office/cell/email, and a
 // chronological work history per pro: date, what was done, invoices & receipts.
@@ -319,7 +320,7 @@ function ProForm({ pro, onSave, onDelete, onClose }) {
       fill('city', city, r.city, setCity)
       fill('state', stateCode, r.state, setStateCode)
       fill('ZIP', zip, r.zip, setZip)
-      if (r.trade && !pro && TRADES.includes(r.trade)) setTrade(r.trade)
+      if (r.trade && !pro && listOf('pros.trade', TRADES).includes(r.trade)) setTrade(r.trade)
       setScan(got.length
         ? { msg: 'Filled in ' + got.join(', ') + ' — please check each one. The card photo is saved with this contact.' }
         : { msg: 'Card photo saved, but I couldn’t read the details — type them in below.', err: true })
@@ -371,7 +372,7 @@ function ProForm({ pro, onSave, onDelete, onClose }) {
       <div className="field">
         <label>What do they do?</label>
         <select value={trade} onChange={(e) => setTrade(e.target.value)}>
-          {alphabetize(TRADES).map((t) => <option key={t} value={t}>{t}</option>)}
+          {alphabetize([...new Set([...listOf('pros.trade', TRADES), trade])]).map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
       </div>
       <div className="field">

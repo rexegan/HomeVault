@@ -4,6 +4,7 @@ import { Icon } from '../lib/icons.jsx'
 import { websiteFor, formatHours } from '../lib/hardware.js'
 import { fetchPoolCompanies, POOL_TYPES, POOL_SURFACES, POOL_SANITIZERS, POOL_GALLONS } from '../lib/pool.js'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { listOf } from '../lib/lists.js'
 
 // The Swimming Pool's own profile: who built it (real local companies within
 // ~25 miles), gallons, type, surface, sanitizer, heat, hot tub and more.
@@ -114,11 +115,11 @@ export default function PoolForm({ area, values, onChange, coords, onAddPro, onC
         </datalist>
       </div>
 
-      <Select id="pool-type" label="Type of pool" value={v('type')} options={POOL_TYPES}
+      <Select id="pool-type" label="Type of pool" value={v('type')} options={listOf('pool.type', POOL_TYPES)}
         onChange={(val) => onChange('type', val)} />
-      <Select id="pool-surface" label="Surface / finish" value={v('surface')} options={POOL_SURFACES}
+      <Select id="pool-surface" label="Surface / finish" value={v('surface')} options={listOf('pool.surface', POOL_SURFACES)}
         onChange={(val) => onChange('surface', val)} />
-      <Select id="pool-sanitizer" label="Saltwater or chlorine?" value={v('sanitizer')} options={POOL_SANITIZERS}
+      <Select id="pool-sanitizer" label="Saltwater or chlorine?" value={v('sanitizer')} options={listOf('pool.sanitizer', POOL_SANITIZERS)}
         onChange={(val) => onChange('sanitizer', val)} />
       <Select id="pool-heated" label="Heated?" value={v('heated')} options={YESNO} allowOther={false}
         onChange={(val) => onChange('heated', val)} />

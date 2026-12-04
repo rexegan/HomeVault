@@ -2,6 +2,7 @@ import { Icon } from '../lib/icons.jsx'
 import { formatPrice } from '../lib/storage.js'
 import MultiSelect from './MultiSelect.jsx'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { fieldsOf } from '../lib/lists.js'
 
 // Insurance / Taxes: the money side of the home in one place — the full
 // homeowners-insurance record, the property-tax record, and the county links.
@@ -22,7 +23,7 @@ const maskDate = (v) => {
   return d
 }
 
-const SECTIONS = [
+export const FINANCE_SECTIONS = [
   {
     id: 'ins', icon: '🛡️', title: 'Homeowners insurance',
     intent: 'Everything you need the day you file a claim — before you need it.',
@@ -98,7 +99,7 @@ export default function FinanceView({ values, onChange, civicInfo }) {
         ))}
       </div>
 
-      {SECTIONS.map((sec) => (
+      {FINANCE_SECTIONS.map((sec) => (
         <section className="intake-sec" data-accent={sec.id === 'ins' ? 'record' : 'ink'} key={sec.id}>
           <div className="intake-sec-head">
             <div className="intake-num">{sec.icon}</div>
@@ -108,7 +109,7 @@ export default function FinanceView({ values, onChange, civicInfo }) {
             </div>
           </div>
           <div className="intake-qs" style={{ marginTop: 10 }}>
-            {sec.fields.map(([key, label, opt]) => {
+            {fieldsOf('finance::' + sec.id, sec.fields).map(([key, label, opt]) => {
               const id = 'fin-' + sec.id + '-' + key
               const raw = sec.id === 'tax' && key === 'county' ? county : v(sec.id, key)
               const filled = raw.trim() !== ''

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import Sheet from './Sheet.jsx'
 import { Icon, CAT_ICONS } from '../lib/icons.jsx'
-import { CATEGORIES } from '../lib/defaults.js'
-import { warrantyStatus } from '../lib/storage.js'
+import { categories } from '../lib/defaults.js'
+import { warrantyStatus, qtyMark } from '../lib/storage.js'
 import { getFileURL } from '../lib/db.js'
 import FileThumb from './FileThumb.jsx'
 
 // Read-only view of a stored item, with tappable attachments and an Edit button.
 export default function ItemDetail({ item, today, onEdit, onClose }) {
-  const cat = CATEGORIES.find((c) => c.id === item.category)
+  const cat = categories().find((c) => c.id === item.category)
   const CatIcon = Icon[CAT_ICONS[item.category] || 'tag']
   const w = warrantyStatus(item, today)
 
@@ -31,7 +31,7 @@ export default function ItemDetail({ item, today, onEdit, onClose }) {
       <div className="area-hero" style={{ marginBottom: 18 }}>
         <span className="icon"><CatIcon size={26} /></span>
         <div>
-          <h2 style={{ fontSize: 18 }}>{item.name}</h2>
+          <h2 style={{ fontSize: 18 }}>{item.name}{qtyMark(item)}</h2>
           <div className="sub">{cat?.label}</div>
         </div>
       </div>

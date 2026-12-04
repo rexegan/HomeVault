@@ -36,6 +36,7 @@ import ClaimKitView from './components/ClaimKitView.jsx'
 import BinderView from './components/BinderView.jsx'
 import StashView from './components/StashView.jsx'
 import RoomKit from './components/RoomKit.jsx'
+import SettingsView from './components/SettingsView.jsx'
 import { KITS } from './lib/roomKits.js'
 import { careTasks, careCounts } from './lib/maintenance.js'
 import { buildSample } from './lib/sample.js'
@@ -536,7 +537,7 @@ export default function App() {
   const liveItem = (id) => state.items.find((it) => it.id === id) || null
   const openItem = (id) => setModal({ type: 'itemDetail', itemId: id })
 
-  const titles = { search: 'Search', stash: "Where'd I put this?", expiring: 'Warranties', report: 'Inventory report', intake: 'Home Profile', care: 'Home Maintenance', pros: 'My Pros', hardware: 'Local Hardware', referrals: 'Repair Referrals', allItems: 'Everything stored', rooms: 'Rooms & areas', scans: '3D Home Scans', lawn: 'Lawn & Landscape', forecast: 'Replacement forecast', vehicle: 'Vehicle', emergency: 'Emergency card', claim: 'Insurance claim kit', binder: 'Home binder', reminders: 'Calendar reminders', weather: 'Weather at home', civic: 'County / City', finance: 'Insurance / Taxes', money: 'Financial' }
+  const titles = { search: 'Search', stash: "Where'd I put this?", expiring: 'Warranties', report: 'Inventory report', intake: 'Home Profile', care: 'Home Maintenance', pros: 'My Pros', hardware: 'Local Hardware', referrals: 'Repair Referrals', allItems: 'Everything stored', rooms: 'Rooms & areas', scans: '3D Home Scans', lawn: 'Lawn & Landscape', forecast: 'Replacement forecast', vehicle: 'Vehicle', emergency: 'Emergency card', claim: 'Insurance claim kit', binder: 'Home binder', reminders: 'Calendar reminders', weather: 'Weather at home', civic: 'County / City', finance: 'Insurance / Taxes', money: 'Financial', settings: 'Settings' }
 
   return (
     <div className="app">
@@ -560,6 +561,9 @@ export default function App() {
             <button className="icon-btn" onClick={() => { setQuery(''); setView({ name: 'search' }) }} aria-label="Search">
               <Icon.search size={20} />
             </button>
+            <button className="icon-btn" onClick={() => setView({ name: 'settings' })} aria-label="Settings" title="Settings">
+              <Icon.gear size={20} />
+            </button>
           </>
         )}
         {view.name === 'area' && currentArea && (
@@ -567,7 +571,7 @@ export default function App() {
             <Icon.plus size={18} /> Add
           </button>
         )}
-        {(view.name === 'search' || view.name === 'stash' || view.name === 'expiring' || view.name === 'report' || view.name === 'intake' || view.name === 'care' || view.name === 'pros' || view.name === 'hardware' || view.name === 'referrals' || view.name === 'allItems' || view.name === 'rooms' || view.name === 'scans' || view.name === 'lawn' || view.name === 'vehicle' || view.name === 'emergency' || view.name === 'claim' || view.name === 'binder' || view.name === 'forecast' || view.name === 'reminders' || view.name === 'weather' || view.name === 'civic' || view.name === 'finance' || view.name === 'money') && (
+        {(view.name === 'search' || view.name === 'stash' || view.name === 'expiring' || view.name === 'report' || view.name === 'intake' || view.name === 'care' || view.name === 'pros' || view.name === 'hardware' || view.name === 'referrals' || view.name === 'allItems' || view.name === 'rooms' || view.name === 'scans' || view.name === 'lawn' || view.name === 'vehicle' || view.name === 'emergency' || view.name === 'claim' || view.name === 'binder' || view.name === 'forecast' || view.name === 'reminders' || view.name === 'weather' || view.name === 'civic' || view.name === 'finance' || view.name === 'money' || view.name === 'settings') && (
           <div className="brand" style={{ fontSize: 18 }}>{titles[view.name]}</div>
         )}
       </header>
@@ -797,6 +801,15 @@ export default function App() {
               </div>
             </div>
             <div className="backup-bar">
+              <span className="profile-icon settings-icon"><Icon.gear size={22} /></span>
+              <div className="backup-text">
+                <div className="bk-head"><strong>Settings</strong><div className="backup-actions">
+                <button className="btn secondary small" onClick={() => setView({ name: 'settings' })}><Icon.edit size={16} /> Edit the lists</button>
+              </div></div>
+                <span>Add, reword or remove the choices in any drop-down list in the app.</span>
+              </div>
+            </div>
+            <div className="backup-bar">
               <span className="profile-icon backup-icon"><Icon.archive size={22} /></span>
               <div className="backup-text">
                 <div className="bk-head"><strong>Backup &amp; restore</strong><div className="backup-actions">
@@ -883,6 +896,10 @@ export default function App() {
 
         {view.name === 'referrals' && (
           <ReferralsView profile={intake} />
+        )}
+
+        {view.name === 'settings' && (
+          <SettingsView address={(intake[KEY_FIELDS.address] || '').trim()} civicInfo={civic?.info} onFlash={flash} />
         )}
 
         {view.name === 'money' && (

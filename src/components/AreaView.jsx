@@ -1,7 +1,7 @@
 import PoolNearby from './PoolNearby.jsx'
 import { vehicleTitle, currentMileage } from '../lib/vehicles.js'
 import { Icon } from '../lib/icons.jsx'
-import { itemsForArea, warrantyStatus, formatPrice } from '../lib/storage.js'
+import { itemsForArea, warrantyStatus, formatPrice, qtyMark } from '../lib/storage.js'
 import { suggestionsFor } from '../lib/suggestions.js'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 import { KITS, kitsForArea, kitsOffered } from '../lib/roomKits.js'
@@ -136,7 +136,7 @@ export default function AreaView({ state, area, today, poolValues, finishEntries
                       {[e.where, e.colorName || e.product].filter(Boolean).join(' — ') || 'Entry'}
                     </span>
                     <span className="fe-sub">
-                      {[e.product && e.colorName ? e.product : '', e.grade, e.finishType, e.finish, e.doneBy && 'by ' + e.doneBy, e.files?.length && '📎 receipt', e.photos?.length && '📷 ' + e.photos.length]
+                      {[e.product && e.colorName ? e.product : '', e.grade, e.tileSize, e.finishType, e.finish, e.doneBy && 'by ' + e.doneBy, e.files?.length && '📎 receipt', e.photos?.length && '📷 ' + e.photos.length]
                         .filter(Boolean).join(' · ')}
                     </span>
                   </span>
@@ -183,7 +183,7 @@ export default function AreaView({ state, area, today, poolValues, finishEntries
                 return (
                   <tr key={it.id} onClick={() => onOpenItem(it.id)}>
                     <td className="cell-item">
-                      {it.name}
+                      {it.name}{qtyMark(it)}
                       {it.files?.length > 0 && <span className="cell-clip">📎{it.files.length}</span>}
                     </td>
                     <td>{it.vendor || '—'}</td>

@@ -29,7 +29,7 @@ export function purchasesAt(store, { state, finishes = {}, lawn, vehicles = [] }
     for (const e of list || []) {
       if (!sameStore(e.store, store.name)) continue
       rows.push({ id: 'f-' + e.id, date: mdy(e.date), what: [e.kind, e.where && '— ' + e.where].filter(Boolean).join(' '),
-        where: room(areaId), detail: [e.product, e.grade, e.colorName, e.finish, e.qty].filter(Boolean).join(' · '),
+        where: room(areaId), detail: [e.product, e.grade, e.colorName, e.finish, e.tileSize, e.qty].filter(Boolean).join(' · '),
         amount: num(e.totalCost), source: 'Finish' })
     }
   }

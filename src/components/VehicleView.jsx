@@ -1,4 +1,5 @@
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { listOf } from '../lib/lists.js'
 import { useMemo, useState } from 'react'
 import Sheet from './Sheet.jsx'
 import FileThumb from './FileThumb.jsx'
@@ -246,7 +247,7 @@ function LogForm({ entry, preset, mileNow, onSave, onDelete, onClose }) {
       <div className="intake-field filled" style={{ marginBottom: 12 }}>
         <label htmlFor="vl-kind"><span className="chk">✓</span><span className="q">What was done?</span></label>
         <select id="vl-kind" value={v('kind')} onChange={(e) => set('kind', e.target.value)}>
-          {alphabetizeBy(LOG_KINDS, (x) => x.k).map((x) => <option key={x.k} value={x.k}>{x.k}</option>)}
+          {alphabetize([...new Set([...listOf('vehicle.logKind', LOG_KINDS.map((x) => x.k)), v('kind')])]).map((x) => <option key={x} value={x}>{x}</option>)}
         </select>
       </div>
 
@@ -255,7 +256,7 @@ function LogForm({ entry, preset, mileNow, onSave, onDelete, onClose }) {
       <TextField id="vl-date" label="When" value={v('date')} onChange={(val) => set('date', val)} opt={{ date: true }} />
       <TextField id="vl-mileage" label={'Mileage' + (mileNow ? ' (now about ' + mileNow.toLocaleString() + ')' : '')}
         value={v('mileage')} onChange={(val) => set('mileage', val)} opt={{ miles: true, hint: 'Odometer reading' }} />
-      <Select id="vl-shop" label="Who did it / where" value={v('shop')} options={SHOPS}
+      <Select id="vl-shop" label="Who did it / where" value={v('shop')} options={listOf('vehicle.shop', SHOPS)}
         onChange={(val) => set('shop', val)} otherLabel="Somewhere else…" />
       <TextField id="vl-cost" label="Total cost" value={v('totalCost')} onChange={(val) => set('totalCost', val)} opt={{ money: true }} />
 
@@ -263,7 +264,7 @@ function LogForm({ entry, preset, mileNow, onSave, onDelete, onClose }) {
         <>
           <TextField id="vl-recallNo" label="Recall / campaign number" value={v('recallNo')}
             onChange={(val) => set('recallNo', val)} opt={{ hint: 'e.g. 23V-123' }} />
-          <Select id="vl-recallStatus" label="Status" value={v('recallStatus')} options={RECALL_STATUS} keepOrder
+          <Select id="vl-recallStatus" label="Status" value={v('recallStatus')} options={listOf('vehicle.recallStatus', RECALL_STATUS)} keepOrder
             onChange={(val) => set('recallStatus', val)} />
         </>
       )}
@@ -356,16 +357,16 @@ export function VehicleForm({ vehicle, onSave, onDelete, onClose }) {
       </div>
 
       <Select id="vh-year" label="Year" value={v('year')} options={YEARS} onChange={(val) => set('year', val)} />
-      <Select id="vh-make" label="Make" value={v('make')} options={MAKES} onChange={(val) => set('make', val)} otherLabel="Another make…" />
+      <Select id="vh-make" label="Make" value={v('make')} options={listOf('vehicle.make', MAKES)} onChange={(val) => set('make', val)} otherLabel="Another make…" />
       {T('model', 'Model', 'model', { hint: 'e.g. Tacoma, CR-V, F-150' })}
       {T('trim', 'Trim / package', 'trim', { hint: 'e.g. TRD Off-Road, EX-L' })}
       {T('nickname', 'Nickname', 'nickname', { hint: 'e.g. “The Blue Truck”' })}
       {T('color', 'Color', 'color', { hint: 'Name & paint code if you know it' })}
       {T('body', 'Body style', 'body', { hint: 'Pickup, SUV, sedan…' })}
       {T('engine', 'Engine', 'engine', { hint: 'e.g. 3.5L 6-cyl' })}
-      <Select id="vh-trans" label="Transmission" value={v('transmission')} options={TRANSMISSIONS} onChange={(val) => set('transmission', val)} />
-      <Select id="vh-fuel" label="Fuel" value={v('fuel')} options={FUELS} onChange={(val) => set('fuel', val)} />
-      <Select id="vh-drive" label="Drive" value={v('drive')} options={DRIVES} onChange={(val) => set('drive', val)} />
+      <Select id="vh-trans" label="Transmission" value={v('transmission')} options={listOf('vehicle.transmission', TRANSMISSIONS)} onChange={(val) => set('transmission', val)} />
+      <Select id="vh-fuel" label="Fuel" value={v('fuel')} options={listOf('vehicle.fuel', FUELS)} onChange={(val) => set('fuel', val)} />
+      <Select id="vh-drive" label="Drive" value={v('drive')} options={listOf('vehicle.drive', DRIVES)} onChange={(val) => set('drive', val)} />
 
       {T('plate', 'License plate', 'plate')}
       {T('plateState', 'Plate state', 'plateState', { hint: 'e.g. TX' })}
@@ -373,7 +374,7 @@ export function VehicleForm({ vehicle, onSave, onDelete, onClose }) {
       {T('insp', 'Inspection due', 'inspectionDue', { date: true })}
 
       {T('tire', 'Tire size', 'tireSize', { hint: 'e.g. 265/70R17 — on the tire sidewall' })}
-      <Select id="vh-oil" label="Oil type" value={v('oilType')} options={OILS} onChange={(val) => set('oilType', val)} />
+      <Select id="vh-oil" label="Oil type" value={v('oilType')} options={listOf('vehicle.oil', OILS)} onChange={(val) => set('oilType', val)} />
       {T('oilcap', 'Oil capacity', 'oilCapacity', { hint: 'e.g. 6.4 quarts' })}
       {T('batt', 'Battery size', 'batteryGroup', { hint: 'e.g. Group 24F' })}
 

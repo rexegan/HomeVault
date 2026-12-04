@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Icon } from '../lib/icons.jsx'
-import { ZONES, CATEGORIES } from '../lib/defaults.js'
-import { itemsForArea, warrantyStatus } from '../lib/storage.js'
+import { ZONES, categories } from '../lib/defaults.js'
+import { itemsForArea, warrantyStatus, qtyMark } from '../lib/storage.js'
 import { homeFacts } from '../lib/intake.js'
 
 // A clean, printable home inventory — good for insurance or personal records.
@@ -97,13 +97,13 @@ function AreaBlock({ area, items, today, onOpenArea, onOpenItem }) {
         </thead>
         <tbody>
           {items.map((it) => {
-            const cat = CATEGORIES.find((c) => c.id === it.category)?.label || ''
+            const cat = categories().find((c) => c.id === it.category)?.label || ''
             const w = warrantyStatus(it, today)
             return (
               <tr key={it.id} className="report-row" onClick={() => onOpenItem(it.id)}
                 title="Tap to see details & stored photos">
                 <td>
-                  <div className="cell-name">{it.name}</div>
+                  <div className="cell-name">{it.name}{qtyMark(it)}</div>
                   {it.notes && <div className="cell-notes">{it.notes}</div>}
                 </td>
                 <td>{cat}</td>

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useEffect } from 'react'
 import { Icon } from '../lib/icons.jsx'
-import { CATEGORIES } from '../lib/defaults.js'
+import { categories } from '../lib/defaults.js'
 import { areaById } from '../lib/storage.js'
 import ItemResult from './ItemResult.jsx'
 
@@ -16,7 +16,7 @@ export default function SearchView({ state, today, query, setQuery, onOpenItem }
     return state.items
       .map((it) => ({ it, area: areaById(state, it.areaId) }))
       .filter(({ it, area }) => {
-        const cat = CATEGORIES.find((c) => c.id === it.category)?.label || ''
+        const cat = categories().find((c) => c.id === it.category)?.label || ''
         const hay = [it.name, it.vendor, it.notes, cat, area?.name].filter(Boolean).join(' ').toLowerCase()
         return hay.includes(q)
       })

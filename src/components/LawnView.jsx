@@ -4,6 +4,7 @@ import { Icon } from '../lib/icons.jsx'
 import { Select, TextField } from './FinishesForm.jsx'
 import { LAWN_PRODUCTS } from '../lib/lawnProducts.js'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { listOf, groupsOf, k } from '../lib/lists.js'
 
 // Lawn & Landscape: the full history of everything done to the front, back and
 // side yards — grass, fertilizer, weed & pest control, plants, trees, mulch,
@@ -12,14 +13,14 @@ import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
 export const LAWN_AREAS = ['Front yard', 'Back yard', 'Left side yard', 'Right side yard',
   'Whole property', 'Flower beds', 'Around the pool', 'Fence line', 'Vegetable garden', 'Driveway & walks']
 
-const GRASSES = ['Bermuda', 'St. Augustine', 'Zoysia', 'Tall fescue', 'Kentucky bluegrass',
+export const GRASSES = ['Bermuda', 'St. Augustine', 'Zoysia', 'Tall fescue', 'Kentucky bluegrass',
   'Buffalo grass', 'Centipede', 'Ryegrass (overseed)', 'Mixed / not sure']
-const STATUSES = ['Thriving', 'Doing OK', 'Struggling', 'Died', 'Replaced']
-const SIZES = ['Seed / plug', '1 gallon', '3 gallon', '5 gallon', '15 gallon', '30 gallon', '45 gallon+', 'Sod pallet', 'Bagged / bulk']
+export const STATUSES = ['Thriving', 'Doing OK', 'Struggling', 'Died', 'Replaced']
+export const SIZES = ['Seed / plug', '1 gallon', '3 gallon', '5 gallon', '15 gallon', '30 gallon', '45 gallon+', 'Sod pallet', 'Bagged / bulk']
 
 // What each kind of work looks like: its "what exactly" prompt, brand list, and
 // whether it is a living thing (which gets size & status).
-const KINDS = [
+export const KINDS = [
   { k: 'Grass — sod / seed', plant: true, what: 'Grass type', grass: true,
     brands: ['Scotts', 'Pennington', 'Jonathan Green', 'Local sod farm', 'Hydroseed crew'] },
   { k: 'Fertilizer', what: 'Product & analysis', hint: 'e.g. 15-5-10 slow-release, 5,000 sq ft bag',
@@ -52,7 +53,7 @@ const KINDS = [
 ]
 const KIND = Object.fromEntries(KINDS.map((x) => [x.k, x]))
 
-const STORES = ['Home Depot', "Lowe's", 'Tractor Supply', 'Local nursery / garden center', "Calloway's Nursery",
+export const STORES = ['Home Depot', "Lowe's", 'Tractor Supply', 'Local nursery / garden center', "Calloway's Nursery",
   'Walmart Garden Center', 'Ace Hardware', 'Atwoods', 'Costco', 'SiteOne Landscape Supply',
   'Landscape supply yard', 'Farm & feed co-op', 'Amazon']
 
@@ -61,7 +62,7 @@ const SUN = ['Full sun', 'Part sun', 'Part shade', 'Mostly shade', 'Mixed']
 const YESNO = ['Yes', 'No']
 const WHO = ['We mow it ourselves', 'Lawn service mows it', 'Mixed']
 
-const PROFILE = [
+export const PROFILE = [
   ['grass', 'Grass type', 'select', GRASSES],
   ['sqft', 'Lawn size (sq ft)', 'text', null, 'e.g. 11,500'],
   ['soil', 'Soil type', 'select', SOILS],
@@ -134,7 +135,7 @@ export default function LawnView({ lawn, onProfile, onSaveEntry, onDeleteEntry, 
           {PROFILE.map(([key, label, type, opts, hint]) => (
             type === 'select' ? (
               <Select key={key} id={'lawn-p-' + key} label={label} value={profile[key] || ''}
-                options={opts} onChange={(val) => onProfile(key, val)} />
+                options={opts.length === 2 && opts[0] === 'Yes' ? opts : listOf(k('lawn.profile', key), opts)} onChange={(val) => onProfile(key, val)} />
             ) : (
               <TextField key={key} id={'lawn-p-' + key} label={label} value={profile[key] || ''}
                 onChange={(val) => onProfile(key, val)} opt={{ hint }} />
@@ -229,7 +230,10 @@ function LawnEntryForm({ entry, nearbyStores, onSave, onDelete, onClose }) {
   const nearby = nearbyStores
     .filter((s) => !STORES.some((b) => b.toLowerCase().includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(b.toLowerCase())))
     .map((s) => ({ value: s.name, text: s.name + ' · ' + s.distLabel }))
-  const storeOptions = [...STORES, ...nearby]
+  const storeOptions = [...listOf('lawn.store', STORES), ...nearby]
+  // The "what exactly" choices for this kind of job, under their headings (none: a plain text line).
+  const productGroups = groupsOf(k('lawn.product', v('kind')), LAWN_PRODUCTS[v('kind')] || [{ label: 'Choices', options: [] }])
+  const brands = listOf(k('lawn.brand', v('kind')), kd.brands)
 
   return (
     <Sheet title={editing ? 'Edit yard job' : 'New yard job'} onClose={onClose}
@@ -248,34 +252,34 @@ function LawnEntryForm({ entry, nearbyStores, onSave, onDelete, onClose }) {
       <div className="intake-field filled" style={{ marginBottom: 12 }}>
         <label htmlFor="lw-kind"><span className="chk">✓</span><span className="q">What was done?</span></label>
         <select id="lw-kind" value={v('kind')} onChange={(e) => setDraft((d) => ({ ...d, kind: e.target.value, product: '' }))}>
-          {alphabetizeBy(KINDS, (x) => x.k).map((x) => <option key={x.k} value={x.k}>{x.k}</option>)}
+          {alphabetize([...new Set([...listOf('lawn.kind', KINDS.map((x) => x.k)), v('kind')])]).map((x) => <option key={x} value={x}>{x}</option>)}
         </select>
       </div>
 
-      <Select id="lw-where" label="Where in the yard?" value={v('where')} options={LAWN_AREAS}
+      <Select id="lw-where" label="Where in the yard?" value={v('where')} options={listOf('lawn.where', LAWN_AREAS)}
         onChange={(val) => set('where', val)} otherLabel="Somewhere else…" />
 
-      {LAWN_PRODUCTS[v('kind')] ? (
-        <Select id="lw-product" label={kd.grass ? 'Grass: sod or seed' : kd.what} value={v('product')} groups={LAWN_PRODUCTS[v('kind')]}
+      {productGroups.length ? (
+        <Select id="lw-product" label={kd.grass ? 'Grass: sod or seed' : kd.what} value={v('product')} groups={productGroups}
           onChange={(val) => set('product', val)} otherLabel="Something else…" />
       ) : kd.grass ? (
-        <Select id="lw-product" label="Grass type" value={v('product')} options={GRASSES}
+        <Select id="lw-product" label="Grass type" value={v('product')} options={listOf(k('lawn.profile', 'grass'), GRASSES)}
           onChange={(val) => set('product', val)} />
       ) : (
         <TextField id="lw-product" label={kd.what} value={v('product')}
           onChange={(val) => set('product', val)} opt={{ hint: kd.hint || 'Add detail…' }} />
       )}
 
-      {kd.brands.length > 0 && (
+      {brands.length > 0 && (
         <Select id="lw-brand" label={kd.plant ? 'Where it came from / brand' : 'Brand'} value={v('brand')}
-          options={kd.brands} onChange={(val) => set('brand', val)} otherLabel="Another brand…" />
+          options={brands} onChange={(val) => set('brand', val)} otherLabel="Another brand…" />
       )}
 
       {kd.plant && (
         <>
-          <Select id="lw-size" label="Size when bought" value={v('size')} options={SIZES}
+          <Select id="lw-size" label="Size when bought" value={v('size')} options={listOf('lawn.size', SIZES)}
             onChange={(val) => set('size', val)} />
-          <Select id="lw-status" label="How is it doing?" value={v('status')} options={STATUSES}
+          <Select id="lw-status" label="How is it doing?" value={v('status')} options={listOf('lawn.status', STATUSES)}
             onChange={(val) => set('status', val)} />
         </>
       )}

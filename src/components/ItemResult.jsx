@@ -1,12 +1,12 @@
 import { Icon, CAT_ICONS } from '../lib/icons.jsx'
-import { CATEGORIES } from '../lib/defaults.js'
-import { warrantyStatus } from '../lib/storage.js'
+import { categories } from '../lib/defaults.js'
+import { warrantyStatus, qtyMark } from '../lib/storage.js'
 import FileThumb from './FileThumb.jsx'
 
 // An item row that also shows which room it lives in. Used by search results
 // and the "Expiring soon" list, where items come from all over the house.
 export default function ItemResult({ item, area, today, onClick }) {
-  const cat = CATEGORIES.find((c) => c.id === item.category)
+  const cat = categories().find((c) => c.id === item.category)
   const CatIcon = Icon[CAT_ICONS[item.category] || 'tag']
   const AreaIcon = area ? (Icon[area.icon] || Icon.box) : Icon.box
   const w = warrantyStatus(item, today)
@@ -16,7 +16,7 @@ export default function ItemResult({ item, area, today, onClick }) {
     <button className="item" onClick={onClick}>
       <span className="thumb">{cover ? <FileThumb file={cover} /> : <CatIcon size={22} />}</span>
       <span className="body">
-        <span className="title">{item.name}</span>
+        <span className="title">{item.name}{qtyMark(item)}</span>
         <span className="meta">
           {area && <span className="room-chip"><AreaIcon size={13} /> {area.name}</span>}
         </span>

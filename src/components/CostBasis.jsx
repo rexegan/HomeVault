@@ -3,6 +3,7 @@ import Sheet from './Sheet.jsx'
 import FileThumb from './FileThumb.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { Select, TextField } from './FinishesForm.jsx'
+import { listOf } from '../lib/lists.js'
 import { saveFile, getFileURL } from '../lib/db.js'
 import { ocrImage, parseReceipt } from '../lib/scan.js'
 
@@ -218,7 +219,7 @@ function ImprovementForm({ entry, areas, pros, knownPeople, onSave, onDelete, on
           <button className="btn" onClick={() => onSave(draft)} disabled={busy || scan?.busy}>Save</button>
         </>
       }>
-      <Select id="imp-kind" label="What was added or improved?" value={v('kind')} options={IMPROVEMENT_KINDS}
+      <Select id="imp-kind" label="What was added or improved?" value={v('kind')} options={listOf('basis.kind', IMPROVEMENT_KINDS)}
         onChange={(val) => set('kind', val)} otherLabel="Something else…" />
       <TextField id="imp-what" label="Description" value={v('what')} onChange={(val) => set('what', val)}
         opt={{ hint: 'e.g. 6-ft cedar privacy fence, 240 ft' }} />

@@ -1,3 +1,5 @@
+import { listOf, k } from './lists.js'
+
 // Per-room "What is it?" quick-pick lists. Each room gets the ~30 things people
 // actually store there, so adding an item is one tap instead of typing.
 
@@ -125,22 +127,31 @@ const GENERIC = [
   'Documents', 'Receipt', 'Warranty', 'Manual', 'Photos',
 ]
 
+// One list per kind of room, named so Settings can show and change each one.
+export const ROOM_LISTS = [
+  ['Swimming pool', POOL], ['Kitchen', KITCHEN], ['Laundry room', LAUNDRY], ['Garage', GARAGE], ['Bathrooms', BATH],
+  ['Bedrooms', BEDROOM], ['Great room / living room', GREAT_ROOM], ['Dining room', DINING], ['Study / office', STUDY],
+  ['Closets', CLOSET], ['Foyer / entry', FOYER], ['Mudroom', MUDROOM], ['Backyard / patio', BACKYARD],
+  ['Shed / workshop / barn', SHED], ['Any other room', GENERIC],
+]
+const named = (list) => { const [name] = ROOM_LISTS.find(([, l]) => l === list); return listOf(k('items', name), list) }
+
 // Resolve a room name to its list — exact match first, then by keyword.
 export function suggestionsFor(roomName) {
   const n = (roomName || '').toLowerCase()
-  if (n.includes('pool')) return POOL
-  if (n.includes('kitchen')) return KITCHEN
-  if (n.includes('laundry')) return LAUNDRY
-  if (n.includes('garage')) return GARAGE
-  if (n.includes('bath')) return BATH
-  if (n.includes('bed')) return BEDROOM
-  if (n.includes('great') || n.includes('living') || n.includes('family')) return GREAT_ROOM
-  if (n.includes('dining')) return DINING
-  if (n.includes('study') || n.includes('office')) return STUDY
-  if (n.includes('closet')) return CLOSET
-  if (n.includes('foyer') || n.includes('entry')) return FOYER
-  if (n.includes('mud')) return MUDROOM
-  if (n.includes('yard') || n.includes('patio') || n.includes('outdoor')) return BACKYARD
-  if (n.includes('shed') || n.includes('workshop') || n.includes('barn')) return SHED
-  return GENERIC
+  if (n.includes('pool')) return named(POOL)
+  if (n.includes('kitchen')) return named(KITCHEN)
+  if (n.includes('laundry')) return named(LAUNDRY)
+  if (n.includes('garage')) return named(GARAGE)
+  if (n.includes('bath')) return named(BATH)
+  if (n.includes('bed')) return named(BEDROOM)
+  if (n.includes('great') || n.includes('living') || n.includes('family')) return named(GREAT_ROOM)
+  if (n.includes('dining')) return named(DINING)
+  if (n.includes('study') || n.includes('office')) return named(STUDY)
+  if (n.includes('closet')) return named(CLOSET)
+  if (n.includes('foyer') || n.includes('entry')) return named(FOYER)
+  if (n.includes('mud')) return named(MUDROOM)
+  if (n.includes('yard') || n.includes('patio') || n.includes('outdoor')) return named(BACKYARD)
+  if (n.includes('shed') || n.includes('workshop') || n.includes('barn')) return named(SHED)
+  return named(GENERIC)
 }

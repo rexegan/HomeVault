@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
 import Sheet from './Sheet.jsx'
 import { Icon } from '../lib/icons.jsx'
-import { CATEGORIES } from '../lib/defaults.js'
+import { categories } from '../lib/defaults.js'
 import { saveFile, deleteFile } from '../lib/db.js'
 import { formatPrice } from '../lib/storage.js'
 import { suggestionsFor } from '../lib/suggestions.js'
 import { sameStore } from '../lib/purchases.js'
 import FileThumb from './FileThumb.jsx'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { listOf } from '../lib/lists.js'
 
 // Big names to offer when the nearby-store list isn't available yet.
-const HARDWARE_CHAINS = ['Home Depot', "Lowe's", 'Ace Hardware', 'Tractor Supply', 'Harbor Freight', 'True Value', 'Northern Tool', 'Atwoods']
+export const HARDWARE_CHAINS = ['Home Depot', "Lowe's", 'Ace Hardware', 'Tractor Supply', 'Harbor Freight', 'True Value', 'Northern Tool', 'Atwoods']
 
 // Sheds, barns and workshops hold tools and equipment, so "where it was bought"
 // is a pick-list of the hardware stores near the home.
@@ -29,6 +30,7 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
     return false
   })
   const [category, setCategory] = useState(item?.category || 'warranty')
+  const [qty, setQty] = useState(String(item?.qty || '1'))
   const [vendor, setVendor] = useState(item?.vendor || '')
   const [vendorOther, setVendorOther] = useState(false)
   const storePick = isHardwareArea(area)
@@ -46,7 +48,7 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
     return out
   })()
   // The big chains are always offered, minus any already found nearby.
-  const chainOptions = HARDWARE_CHAINS
+  const chainOptions = listOf('item.hardwareStore', HARDWARE_CHAINS)
     .filter((n) => !nearOptions.some((o) => sameStore(o.value, n)))
     .map((n) => ({ value: n, text: n }))
   // An item saved as "Harbor Freight" still lines up with "Harbor Freight Tools".
@@ -93,6 +95,7 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
     onSave({
       name: trimmed,
       category,
+      qty,
       vendor: vendor.trim(),
       purchaseDate,
       warrantyExpires,
@@ -138,9 +141,17 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
       </div>
 
       <div className="field">
+        <label htmlFor="item-qty">Quantity</label>
+        <select id="item-qty" value={qty} onChange={(e) => setQty(e.target.value)} style={{ maxWidth: 140 }}>
+          {[...new Set([...Array.from({ length: 12 }, (_, i) => String(i + 1)), qty])].map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+        {+qty > 1 && <div className="hint">For the price below, put the total you paid for all {qty}.</div>}
+      </div>
+
+      <div className="field">
         <label>Type</label>
         <div className="cat-picker">
-          {CATEGORIES.map((c) => (
+          {categories().map((c) => (
             <button key={c.id} className={category === c.id ? 'on' : ''} onClick={() => setCategory(c.id)}>{c.label}</button>
           ))}
         </div>

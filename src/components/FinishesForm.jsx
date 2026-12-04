@@ -6,6 +6,7 @@ import { saveFile } from '../lib/db.js'
 import { Icon } from '../lib/icons.jsx'
 import { formatPrice } from '../lib/storage.js'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { listOf, groupsOf, bySize, k } from '../lib/lists.js'
 
 // One Paint / Flooring / Wallpaper entry. Where, brand and store are dropdowns
 // that change with the kind of work — brands per trade, and stores that mix the
@@ -42,10 +43,10 @@ export const WHERE_BY_KIND = {
   'Hardware': ['Cabinet knobs & pulls', 'Door handles & locks', 'Hinges', 'Light switches & outlets', 'Towel bars & hooks', 'Drawer pulls', 'Whole room'],
   'Other': ['Whole room', 'Accent wall', 'Ceiling', 'Floor', 'Walls', 'Cabinets', 'Stairs', 'Hallway'],
 }
-const whereFor = (kind) => WHERE_BY_KIND[kind] || WHERE_BY_KIND.Other
+export const whereFor = (kind) => WHERE_BY_KIND[kind] || WHERE_BY_KIND.Other
 const ALL_WHERE = new Set(Object.values(WHERE_BY_KIND).flat())
 
-const BRANDS = {
+export const BRANDS = {
   'Paint': ['Sherwin-Williams', 'Behr', 'Benjamin Moore', 'PPG', 'Valspar', 'Glidden',
     'Kilz', 'Zinsser', 'Rust-Oleum', 'Magnolia Home'],
   'Flooring': ['Shaw', 'Mohawk', 'Pergo', 'LifeProof', 'COREtec', 'Armstrong',
@@ -103,7 +104,6 @@ export const FLOOR_CATEGORIES = {
   'Rubber': { label: 'Rubber type', options: ['Rubber flooring'] },
   'Artificial turf': { label: 'Turf type', options: ['Artificial turf'] },
 }
-const ALL_FLOOR_TYPES = Object.values(FLOOR_CATEGORIES).flatMap((c) => c.options)
 // Guess the category from an older entry's free-text type.
 function inferFloorCategory(text) {
   const t = (text || '').toLowerCase()
@@ -123,12 +123,12 @@ function inferFloorCategory(text) {
   if (/hardwood|wood|oak|maple|hickory|walnut|cherry|ash|pine|teak|mahogany/.test(t)) return 'Wood'
   return ''
 }
-const GENERIC_TIERS = ['Economy / builder grade', 'Standard', 'Premium', 'Ultra-premium', 'Contractor grade', 'Primer', 'Specialty / cabinet & trim']
-const SHEENS = ['Flat', 'Matte', 'Low-luster / Velvet', 'Eggshell', 'Satin', 'Pearl', 'Semi-gloss', 'Gloss', 'High-gloss']
+export const GENERIC_TIERS = ['Economy / builder grade', 'Standard', 'Premium', 'Ultra-premium', 'Contractor grade', 'Primer', 'Specialty / cabinet & trim']
+export const SHEENS = ['Flat', 'Matte', 'Low-luster / Velvet', 'Eggshell', 'Satin', 'Pearl', 'Semi-gloss', 'Gloss', 'High-gloss']
 
 // What kind of coating it is, as distinct from how shiny it is. Each group reads A to Z in the form.
 const az = (list) => [...list].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
-const FINISH_TYPES = [
+export const FINISH_TYPES = [
   { label: 'Paint', options: az(['Latex / acrylic paint', 'Oil-based (alkyd) paint', 'Enamel', 'Chalk paint', 'Milk paint', 'Primer', 'Epoxy coating',
     'Limewash / whitewash', 'Elastomeric (masonry) paint', 'Cabinet & trim enamel']) },
   { label: 'Stain', options: az(['Oil-based stain', 'Water-based stain', 'Gel stain', 'Deck & fence stain — transparent', 'Deck & fence stain — semi-transparent',
@@ -138,6 +138,21 @@ const FINISH_TYPES = [
     'Linseed oil', 'Teak oil', 'Penetrating oil sealer', 'Paste wax', 'Sanding sealer', 'Aluminum-oxide factory finish']) },
 ]
 
+// Tile sizes in inches, smallest first under each heading.
+export const TILE_SIZES = [
+  { label: 'Mosaic & small', options: ['Penny round mosaic', '1x1 mosaic', '2x2 mosaic', '1" hexagon mosaic', '2" hexagon mosaic', 'Basket-weave mosaic',
+    'Herringbone mosaic', '2x2', '3x3', '4x4', '4.25x4.25', '5x5', '6x6'] },
+  { label: 'Subway & wall tile', options: ['1x4', '2x4', '2x6', '2x8', '2x10', '2.5x8', '2.5x10', '3x6', '3x8', '3x9', '3x12', '4x6', '4x8', '4x10', '4x12', '4x16',
+    '6x8', '8x10', '10x14'] },
+  { label: 'Square', options: ['8x8', '9x9', '10x10', '12x12', '13x13', '16x16', '17x17', '18x18', '20x20', '24x24', '30x30', '32x32', '36x36', '48x48'] },
+  { label: 'Rectangle', options: ['6x12', '6x18', '8x12', '8x16', '8x20', '8x24', '10x16', '10x20', '12x18', '12x24', '12x36', '12x48', '16x24', '16x32', '18x36',
+    '24x36', '24x48', '30x60', '32x64'] },
+  { label: 'Plank (wood-look)', options: ['4x24', '4x36', '6x24', '6x36', '6x48', '8x32', '8x36', '8x40', '8x48', '9x36', '9x48', '10x48', '10x60', '12x72'] },
+  { label: 'Shapes', options: ['3" hexagon', '4" hexagon', '6" hexagon', '8" hexagon', '10" hexagon', 'Arabesque / lantern', 'Chevron', 'Diamond / rhombus',
+    'Fish scale / scallop', 'Octagon & dot', 'Picket'] },
+  { label: 'Large format & slab', options: ['24x72', '36x72', '48x96 slab', '48x110 slab', '60x120 slab'] },
+]
+
 const COLOR_LABEL = {
   'Paint': ['Paint or stain color — code', 'e.g. Agreeable Gray — SW 7029, or Early American — 230'],
   'Wallpaper': ['Pattern name or number', 'Pattern, colorway & roll count'],
@@ -145,7 +160,7 @@ const COLOR_LABEL = {
   'Tile / backsplash': ['Color / style — name or code', 'e.g. Arctic White 3x6'],
 }
 
-const STORES = {
+export const STORES = {
   'Paint': ['Sherwin-Williams store', 'Home Depot', "Lowe's", 'Benjamin Moore dealer',
     'PPG Paints store', 'Ace Hardware', 'Walmart', 'Menards', 'True Value', 'Amazon'],
   'Flooring': ['Floor & Decor', 'Home Depot', "Lowe's", 'LL Flooring', 'Carpet One',
@@ -273,17 +288,24 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
   const editing = !!entry?.id
   const kind = v('kind') || 'Other'
 
-  const brandOptions = BRANDS[kind] || []
+  const brandOptions = listOf(k('finish.brand', kind), BRANDS[kind] || [])
   // Stores: the usual places for this kind of work, plus real stores near home.
-  const baseStores = STORES[kind] || STORES.Other
+  const baseStores = listOf(k('finish.store', kind), STORES[kind] || STORES.Other)
   const nearby = nearbyStores
     .filter((s) => !baseStores.some((b) => b.toLowerCase().includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(b.toLowerCase().replace(' store', '').replace(' dealer', ''))))
     .map((s) => ({ value: s.name, text: s.name + ' · ' + s.distLabel }))
   const storeOptions = [...baseStores, ...nearby]
 
   const floorCatKey = v('floorCategory').trim()
-  const floorCat = floorCatKey ? (FLOOR_CATEGORIES[floorCatKey] || { label: '', options: [] }) : null
-  const floorCatKnown = !!(floorCat && FLOOR_CATEGORIES[floorCatKey])
+  const floorTypesFor = (cat) => listOf(k('finish.floorType', cat), FLOOR_CATEGORIES[cat]?.options || [])
+  const floorCat = floorCatKey ? { label: FLOOR_CATEGORIES[floorCatKey]?.label || 'Type of ' + floorCatKey.toLowerCase(), options: floorTypesFor(floorCatKey) } : null
+  const floorCatKnown = !!(floorCat && floorCat.options.length)
+  const isTile = kind === 'Tile / backsplash' || (kind === 'Flooring' && /tile|stone/i.test(floorCatKey))
+  // A brand with its own product lines gets its own list; every other brand shares one.
+  const paintLines = (brand) => {
+    const own = !!PAINT_GRADES[brand] || listOf(k('finish.brand', 'Paint'), BRANDS.Paint).includes(brand)
+    return listOf(k('finish.paintGrade', own ? brand : 'Any other brand'), PAINT_GRADES[brand] || GENERIC_TIERS)
+  }
   const setQty = (unit, count) => setDraft((d) => ({ ...d, qtyUnit: unit, qtyCount: count, qty: composeQty(unit, count) || d.qty }))
 
   // "Done by": Us, then the pros who fit this work, the rest of My Pros, then
@@ -338,7 +360,7 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
             }}><Icon.trash size={18} /></button>
           )}
           <button className="btn secondary" onClick={onClose}>Cancel</button>
-          <button className="btn" onClick={() => onSave({ ...draft, grade: kind === 'Paint' ? draft.grade : '', floorCategory: kind === 'Flooring' ? draft.floorCategory : '' })}>Save</button>
+          <button className="btn" onClick={() => onSave({ ...draft, grade: kind === 'Paint' ? draft.grade : '', floorCategory: kind === 'Flooring' ? draft.floorCategory : '', tileSize: isTile ? (draft.tileSize || '') : '' })}>Save</button>
         </>
       }>
 
@@ -348,21 +370,21 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
           const next = e.target.value
           setDraft((d) => {
             const w = (d.where || '').trim()
-            const stale = w && ALL_WHERE.has(w) && !whereFor(next).includes(w)
+            const stale = w && ALL_WHERE.has(w) && !listOf(k('finish.where', next), whereFor(next)).includes(w)
             return { ...d, kind: next, where: stale ? '' : d.where }
           })
         }}>
-          {alphabetize(FINISH_KINDS).map((k) => <option key={k} value={k}>{k}</option>)}
+          {alphabetize([...new Set([...listOf('finish.kind', FINISH_KINDS), kind])]).map((x) => <option key={x} value={x}>{x}</option>)}
         </select>
       </div>
 
       <Select id="fx-where" label="Where in the room?" value={v('where')}
-        options={whereFor(kind)} onChange={(val) => set('where', val)} otherLabel="Somewhere else…" />
+        options={listOf(k('finish.where', kind), whereFor(kind))} onChange={(val) => set('where', val)} otherLabel="Somewhere else…" />
 
       {kind === 'Flooring' && (
-        <Select id="fx-floorCategory" label="What type of flooring?" value={v('floorCategory')} options={Object.keys(FLOOR_CATEGORIES)}
+        <Select id="fx-floorCategory" label="What type of flooring?" value={v('floorCategory')} options={listOf('finish.floorCategory', Object.keys(FLOOR_CATEGORIES))}
           onChange={(val) => setDraft((d) => {
-            const opts = FLOOR_CATEGORIES[val.trim()]?.options || []
+            const opts = floorTypesFor(val.trim())
             return { ...d, floorCategory: val, finish: opts.includes(d.finish) ? d.finish : '' }
           })}
           otherLabel="Something else…" />
@@ -372,7 +394,7 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
         <Select id="fx-product" label={kind + ' brand'} value={v('product')}
           options={brandOptions}
           onChange={(val) => setDraft((d) => {
-            const lines = PAINT_GRADES[val.trim()] || GENERIC_TIERS
+            const lines = paintLines(val.trim())
             return { ...d, product: val, grade: lines.includes(d.grade) ? d.grade : '' }
           })}
           otherLabel="Another brand…" />
@@ -390,24 +412,29 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
             onChange={(val) => set('finish', val)} opt={{ hint: 'What is it made of?' }} />
         )
       ) : (
-        <Select id="fx-finish" label="Type of wood (or flooring)" value={v('finish')} options={ALL_FLOOR_TYPES}
+        <Select id="fx-finish" label="Type of wood (or flooring)" value={v('finish')} options={listOf('finish.floorCategory', Object.keys(FLOOR_CATEGORIES)).flatMap(floorTypesFor)}
           onChange={(val) => set('finish', val)} otherLabel="Another type…" />
       ))}
 
       {kind === 'Paint' && (
         <Select id="fx-grade" label="Paint grade / quality tiers" value={v('grade')} keepOrder
-          options={PAINT_GRADES[v('product').trim()] || GENERIC_TIERS}
+          options={paintLines(v('product').trim())}
           onChange={(val) => set('grade', val)} otherLabel="Another line…" />
+      )}
+
+      {isTile && (
+        <Select id="fx-tileSize" label="Size of tile (inches)" value={v('tileSize')} groups={groupsOf('finish.tileSize', TILE_SIZES).map((g) => ({ ...g, options: bySize(g.options) }))}
+          onChange={(val) => set('tileSize', val)} otherLabel="Another size…" />
       )}
 
       <TextField id="fx-colorName" label={(COLOR_LABEL[kind] || ['Color / pattern — name & code'])[0]} value={v('colorName')}
         onChange={(val) => set('colorName', val)} opt={{ hint: (COLOR_LABEL[kind] || ['', 'e.g. color name and code'])[1] }} />
       {(kind === 'Paint' || kind === 'Flooring') && (
-        <Select id="fx-finishType" label={kind === 'Paint' ? 'Type of finish' : 'Finish on the floor'} value={v('finishType')} groups={FINISH_TYPES}
+        <Select id="fx-finishType" label={kind === 'Paint' ? 'Type of finish' : 'Finish on the floor'} value={v('finishType')} groups={groupsOf('finish.finishType', FINISH_TYPES)}
           onChange={(val) => set('finishType', val)} otherLabel="Another finish…" />
       )}
       {kind === 'Paint' ? (
-        <Select id="fx-finish" label="Sheen" value={v('finish')} options={SHEENS}
+        <Select id="fx-finish" label="Sheen" value={v('finish')} options={listOf('finish.sheen', SHEENS)}
           onChange={(val) => set('finish', val)} otherLabel="Another sheen…" />
       ) : kind === 'Flooring' ? null : (
         <TextField id="fx-finish" label="Sheen / type" value={v('finish')}

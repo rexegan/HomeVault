@@ -1,3 +1,5 @@
+import { listOf } from './lists.js'
+
 // The starter house that appears the first time HomeVault is opened:
 // a 3-bedroom / 2-bath home with a 2-car garage, backyard, pool and shed —
 // matching a typical family home. Everything here is fully editable by the user.
@@ -47,3 +49,9 @@ export const CATEGORIES = [
   { id: 'photo', label: 'Photo' },
   { id: 'other', label: 'Other' },
 ]
+
+// The built-in types plus any added in Settings. An added type is saved under its own wording.
+export const categories = () => {
+  const labels = listOf('item.category', CATEGORIES.map((c) => c.label))
+  return labels.map((label) => CATEGORIES.find((c) => c.label === label) || { id: label, label })
+}

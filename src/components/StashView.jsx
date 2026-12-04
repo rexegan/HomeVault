@@ -4,6 +4,7 @@ import { Icon } from '../lib/icons.jsx'
 import { areaById } from '../lib/storage.js'
 import { saveFile, deleteFile, getFileURL } from '../lib/db.js'
 import { Select, TextField } from './FinishesForm.jsx'
+import { listOf } from '../lib/lists.js'
 import ItemResult from './ItemResult.jsx'
 import FileThumb from './FileThumb.jsx'
 
@@ -15,7 +16,7 @@ const has = (hay, q) => { const h = hay.toLowerCase(); return words(q).every((w)
 const whereLine = (e) => [e.room, e.holder, e.spot].filter(Boolean).join(' · ') || 'No place written down yet'
 
 // What a thing can be kept in or on. The form shows these A to Z.
-const HOLDERS = ['Attic', 'Bathroom cabinet', 'Bin / tote', 'Bookshelf', 'Box', 'Cabinet', 'Chest / trunk', 'Closet floor', 'Closet shelf',
+export const HOLDERS = ['Attic', 'Bathroom cabinet', 'Bin / tote', 'Bookshelf', 'Box', 'Cabinet', 'Chest / trunk', 'Closet floor', 'Closet shelf',
   'Coat closet', 'Desk', 'Desk drawer', 'Dresser', 'Dresser drawer', 'File cabinet', 'Fire safe', 'Garage shelf', 'Glove box', 'Gun safe',
   'Hall closet', 'Junk drawer', 'Kitchen cabinet', 'Kitchen drawer', 'Linen closet', 'Medicine cabinet', 'Nightstand', 'Pantry', 'Pegboard',
   'Safe', 'Toolbox', 'Tool chest', 'Under the bed', 'Under the sink', 'Workbench']
@@ -178,7 +179,7 @@ function StashForm({ entry, areas, onSave, onDelete, onClose }) {
         opt={{ hint: 'e.g. Spare truck key, passports, Christmas lights' }} />
       <Select id="st-room" label="Which room or area?" value={v('room')} options={areas.map((a) => a.name)}
         onChange={(val) => set('room', val)} otherLabel="Somewhere else…" />
-      <Select id="st-holder" label="What is it in or on?" value={v('holder')} options={HOLDERS}
+      <Select id="st-holder" label="What is it in or on?" value={v('holder')} options={listOf('stash.holder', HOLDERS)}
         onChange={(val) => set('holder', val)} otherLabel="Something else…" />
       <TextField id="st-spot" label="Which drawer, shelf or spot?" value={v('spot')} onChange={(val) => set('spot', val)}
         opt={{ hint: 'e.g. Second drawer down, left side' }} />

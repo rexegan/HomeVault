@@ -152,6 +152,9 @@ export function areaById(state, areaId) {
 }
 
 // "$2,499" from "2499", "2499.5", "$2499", etc. Empty/invalid → ''.
+// " × 4" after a name when there is more than one of something.
+export const qtyMark = (item) => (+item?.qty > 1 ? ' × ' + item.qty : '')
+
 export function formatPrice(input) {
   if (!input) return ''
   const n = parseFloat(String(input).replace(/[^0-9.]/g, ''))

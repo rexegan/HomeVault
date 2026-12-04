@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import Sheet from './Sheet.jsx'
 import { Icon } from '../lib/icons.jsx'
-import { CATEGORIES } from '../lib/defaults.js'
+import { categories } from '../lib/defaults.js'
 import { ocrImage, parseReceipt } from '../lib/scan.js'
 import { saveFile } from '../lib/db.js'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
@@ -138,7 +138,7 @@ export default function SnapCapture({ areas, onSave, onClose }) {
           <div className="field">
             <label>Type</label>
             <select value={draft.category} onChange={set('category')}>
-              {alphabetizeBy(CATEGORIES, (c) => c.label).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+              {alphabetizeBy(categories(), (c) => c.label).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
           </div>
           <div className="field-row">

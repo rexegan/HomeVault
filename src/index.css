@@ -1941,3 +1941,68 @@ button.fin-entry.fc-row { width: 100%; font: inherit; color: inherit; text-align
 .bp-kit.chem rect { fill: #f6c400; stroke: #1a1a1a; } .bp-kit.chem text { fill: #1a1a1a; font-size: 14px; }
 .bp-kit.safe rect { fill: #4a5560; stroke: #1f262c; }
 .bp-kit.safe circle { fill: none; stroke: #fff; stroke-width: 1.6; } .bp-kit.safe line { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+
+/* ---------- Settings: edit the drop-down lists ---------- */
+.settings-icon { background: #e8ecef !important; color: #3d5466 !important; }
+.set-summary {
+  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+  font-size: 14.5px; color: var(--ink-soft);
+}
+.set-summary strong { color: var(--ink); }
+.set-summary-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-search {
+  display: flex; align-items: center; gap: 10px; margin: 12px 0 14px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink-soft);
+}
+.set-search input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 13px 0; font-size: 16px; outline: none; box-shadow: none; }
+.set-sec { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+.set-sec-head {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px;
+  background: transparent; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer;
+}
+.set-sec-head:active { background: var(--bg-2); }
+.set-icon { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; }
+.set-sec-title { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; }
+.set-sec-title small { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-top: 2px; }
+.set-sec .profile-chev.down svg { transform: rotate(90deg); }
+.set-sub {
+  padding: 12px 16px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ink-soft); border-top: 1px solid var(--line);
+}
+.set-list {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 9px 16px;
+  background: transparent; border: 0; border-top: 1px solid var(--bg-2); text-align: left; font: inherit; color: inherit; cursor: pointer;
+}
+.set-list:active { background: var(--bg-2); }
+.set-list-name { flex: 1; min-width: 0; font-size: 15.5px; }
+.set-path, .set-found { display: block; font-size: 12.5px; color: var(--ink-soft); }
+.set-found { font-style: italic; }
+.set-count {
+  min-width: 34px; text-align: center; padding: 2px 8px; border-radius: 99px; background: var(--bg-2);
+  font-size: 13px; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.set-changed { background: #fbefd9; color: #8a5a12; white-space: nowrap; }
+.set-where { font-size: 13px; font-weight: 700; color: var(--accent); }
+.set-add { display: flex; gap: 8px; }
+.set-add input { flex: 1; min-width: 0; }
+.set-note { margin: 8px 2px 0; color: var(--ok); font-weight: 600; }
+.set-find { width: 100%; margin-top: 12px; }
+.set-rows { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+.set-row { display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 5px 6px 5px 14px; border-top: 1px solid var(--bg-2); }
+.set-row:first-child { border-top: 0; }
+.set-row.editing { padding: 8px; gap: 8px; }
+.set-row.editing input { flex: 1; min-width: 0; }
+.set-row-text { flex: 1; min-width: 0; font-size: 15.5px; overflow-wrap: anywhere; }
+.set-row-text .tag { margin-left: 8px; }
+.set-was { margin-left: 8px; font-size: 12.5px; color: var(--ink-soft); font-style: italic; }
+.set-lock { font-size: 12px; color: var(--ink-soft); padding: 0 10px; white-space: nowrap; }
+.set-act {
+  width: 42px; height: 42px; display: grid; place-items: center; flex-shrink: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink-soft); cursor: pointer;
+}
+.set-act:active { background: var(--bg-2); }
+.set-act.danger { color: var(--danger); }
+.set-removed { margin-top: 16px; }
+.set-removed .set-row { border: 1px dashed var(--line); border-radius: 10px; margin-bottom: 6px; padding-right: 8px; }
+.set-removed .set-row-text { color: var(--ink-soft); text-decoration: line-through; }

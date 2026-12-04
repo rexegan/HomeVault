@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { warrantyStatus, formatPrice } from '../lib/storage.js'
+import { warrantyStatus, formatPrice, qtyMark } from '../lib/storage.js'
 
 // Everything stored, whole-house: one table with the room each item lives in.
 // Every column header sorts — tap once for ascending, again for descending.
@@ -75,7 +75,7 @@ export default function AllItemsView({ state, today, onOpenItem }) {
                 return (
                   <tr key={it.id} onClick={() => onOpenItem(it.id)}>
                     <td className="cell-item">
-                      {it.name}
+                      {it.name}{qtyMark(it)}
                       {it.files?.length > 0 && <span className="cell-clip">📎{it.files.length}</span>}
                     </td>
                     <td>{roomOf(it.areaId) || '—'}</td>

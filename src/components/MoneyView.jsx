@@ -1,9 +1,10 @@
 import { Icon } from '../lib/icons.jsx'
 import { formatPrice } from '../lib/storage.js'
 import { findLender, isDirectoryPhone, LENDER_NAMES } from '../lib/lenders.js'
-import { parseLocation, providerOptions, findProvider } from '../lib/utilities.js'
+import { parseLocation, providerOptions } from '../lib/utilities.js'
 import CostBasis, { basisTotals } from './CostBasis.jsx'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { listOf, fieldsOf, k } from '../lib/lists.js'
 
 // Financial: the complete money picture of the home — mortgage, value & equity,
 // and every utility account, saving as you type. (Never store passwords here.)
@@ -21,7 +22,7 @@ const LOAN_TYPES = ['30-year fixed', '20-year fixed', '15-year fixed', 'ARM',
   'FHA', 'VA', 'USDA', 'Jumbo', 'Other']
 const YESNO = ['Yes', 'No']
 
-const SECTIONS = [
+export const MONEY_SECTIONS = [
   {
     id: 'mtg', icon: '🏦', title: 'Mortgage',
     intent: 'The loan behind the house — everything you need at refinance or payoff time.',
@@ -123,9 +124,13 @@ function LenderCard({ lender, phone, onUse }) {
 
 // Provider picker for one utility: choices that serve this address first.
 function ProviderPicker({ id, cat, loc, label, value, onChange }) {
-  const { options, check, where, isLocal } = providerOptions(cat, loc)
+  const found = providerOptions(cat, loc)
+  const { check, where, isLocal } = found
+  // Settings can take a company off this list or add one; an added one has no web page on file.
+  const names = listOf(k('provider', cat), found.options.map((o) => o.name))
+  const options = names.map((n) => found.options.find((o) => o.name === n) || { name: n, url: '', note: 'Added in Settings' })
   const filled = value.trim() !== ''
-  const known = findProvider(cat, loc, value)
+  const known = options.find((o) => o.name.trim().toLowerCase() === value.trim().toLowerCase()) || null
   const custom = value !== '' && !known
   const local = options.filter((o) => o.local)
   const rest = options.filter((o) => !o.local)
@@ -210,7 +215,7 @@ export default function MoneyView({ values, onChange, address, civicInfo, areas,
         ))}
       </div>
 
-      {SECTIONS.map((sec) => (
+      {MONEY_SECTIONS.map((sec) => (
         <section className="intake-sec" data-accent={sec.id === 'mtg' ? 'record' : (sec.id === 'util' ? 'wood' : 'ink')} key={sec.id}>
           <div className="intake-sec-head">
             <div className="intake-num">{sec.icon}</div>
@@ -220,7 +225,7 @@ export default function MoneyView({ values, onChange, address, civicInfo, areas,
             </div>
           </div>
           <div className="intake-qs" style={{ marginTop: 10 }}>
-            {sec.fields.map(([key, label, opt]) => {
+            {fieldsOf('money::' + sec.id, sec.fields).map(([key, label, opt]) => {
               const id = 'money-' + sec.id + '-' + key
               const raw = v(sec.id, key)
               const filled = raw.trim() !== ''
