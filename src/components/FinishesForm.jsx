@@ -104,6 +104,7 @@ export const FLOOR_BRANDS = {
 export const CARPET_PADS = ['Rebond foam — 6 lb', 'Rebond foam — 8 lb', 'Rebond foam — 10 lb', 'Memory foam', 'Frothed foam', 'Prime urethane foam',
   'Felt / fiber', 'Synthetic fiber', 'Flat (slab) rubber', 'Waffle rubber', 'Wool', 'Moisture-barrier pad', 'Pet / spill-guard pad',
   'Attached cushion (no separate pad)', 'Glue-down, no pad', 'Kept the existing pad']
+const YARDS = Array.from({ length: 50 }, (_, i) => String(i + 1))   // square yards, 1 through 50
 export const PAD_THICKNESS = ['1/4 inch', '3/8 inch', '7/16 inch', '1/2 inch', '9/16 inch']
 
 // Paint lines by brand, grouped into the usual Good / Better / Best retail tiers.
@@ -407,6 +408,7 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
           )}
           <button className="btn secondary" onClick={onClose}>Cancel</button>
           <button className="btn" onClick={() => onSave({ ...draft, grade: kind === 'Paint' ? draft.grade : '', floorCategory: kind === 'Flooring' ? draft.floorCategory : '', tileSize: isTile ? (draft.tileSize || '') : '', padding: isCarpet ? (draft.padding || '') : '', padThickness: isCarpet ? (draft.padThickness || '') : '',
+            carpetYards: isCarpet ? (draft.carpetYards || '').trim() : '', padYards: isCarpet ? (draft.padYards || '').trim() : '',
             finishType: isCarpet ? '' : (draft.finishType || '') })}>Save</button>
         </>
       }>
@@ -480,6 +482,10 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
         <>
           <Select id="fx-padding" label="Type of padding" value={v('padding')} options={listOf('finish.padding', CARPET_PADS)}
             onChange={(val) => set('padding', val)} otherLabel="Another padding…" />
+          <Select id="fx-carpetYards" label="Square yards of carpet" value={v('carpetYards')} options={YARDS} keepOrder
+            onChange={(val) => set('carpetYards', val)} otherLabel="More than 50 — type it in…" />
+          <Select id="fx-padYards" label="Square yards of padding" value={v('padYards')} options={YARDS} keepOrder
+            onChange={(val) => set('padYards', val)} otherLabel="More than 50 — type it in…" />
           <Select id="fx-padThickness" label="Padding thickness" value={v('padThickness')} options={listOf('finish.padThickness', PAD_THICKNESS)} keepOrder
             onChange={(val) => set('padThickness', val)} otherLabel="Another thickness…" />
         </>

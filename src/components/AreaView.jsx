@@ -136,7 +136,7 @@ export default function AreaView({ state, area, today, poolValues, finishEntries
                       {[e.where, e.colorName || e.product].filter(Boolean).join(' — ') || 'Entry'}
                     </span>
                     <span className="fe-sub">
-                      {[e.product && e.colorName ? e.product : '', e.grade, e.tileSize, e.finishType, [e.padding, e.padThickness].filter(Boolean).join(', ') && 'pad: ' + [e.padding, e.padThickness].filter(Boolean).join(', '), e.finish, e.doneBy && 'by ' + e.doneBy, e.files?.length && '📎 receipt', e.photos?.length && '📷 ' + e.photos.length]
+                      {[e.product && e.colorName ? e.product : '', e.grade, e.tileSize, e.carpetYards && e.carpetYards + ' sq yd carpet', e.padYards && e.padYards + ' sq yd pad', e.finishType, [e.padding, e.padThickness].filter(Boolean).join(', ') && 'pad: ' + [e.padding, e.padThickness].filter(Boolean).join(', '), e.finish, e.doneBy && 'by ' + e.doneBy, e.files?.length && '📎 receipt', e.photos?.length && '📷 ' + e.photos.length]
                         .filter(Boolean).join(' · ')}
                     </span>
                   </span>
