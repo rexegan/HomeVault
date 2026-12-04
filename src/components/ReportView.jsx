@@ -104,10 +104,11 @@ function AreaBlock({ area, items, today, onOpenArea, onOpenItem }) {
                 title="Tap to see details & stored photos">
                 <td>
                   <div className="cell-name">{it.name}{qtyMark(it)}</div>
+                  {(it.model || it.serial) && <div className="cell-notes">{[it.model && 'Model ' + it.model, it.serial && 'Serial ' + it.serial].filter(Boolean).join(' · ')}</div>}
                   {it.notes && <div className="cell-notes">{it.notes}</div>}
                 </td>
                 <td>{cat}</td>
-                <td>{it.vendor || '—'}</td>
+                <td>{[it.vendor, it.boughtAt].filter(Boolean).join(' · ') || '—'}</td>
                 <td>{it.purchaseDate ? fmt(it.purchaseDate) : '—'}</td>
                 <td className="num">{it.price ? money(parsePrice(it.price)) : '—'}</td>
                 <td>{warrantyText(it, w)}</td>

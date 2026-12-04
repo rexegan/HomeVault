@@ -20,7 +20,7 @@ export function purchasesAt(store, { state, finishes = {}, lawn, vehicles = [] }
   const room = (id) => state.areas.find((a) => a.id === id)?.name || ''
 
   for (const it of state.items || []) {
-    if (!sameStore(it.vendor, store.name)) continue
+    if (!sameStore(it.vendor, store.name) && !sameStore(it.boughtAt, store.name)) continue
     rows.push({ id: 'i-' + it.id, itemId: it.id, date: iso(it.purchaseDate), what: it.name,
       where: room(it.areaId), detail: [it.notes, it.warrantyExpires && 'Warranty to ' + (iso(it.warrantyExpires)?.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) || '')].filter(Boolean).join(' · '),
       amount: num(it.price), source: 'Item' })

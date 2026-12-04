@@ -21,6 +21,10 @@ export function isOrdered(options) {
   return false
 }
 
+// A drop-down that ends in its own "Other…" (which opens a type-it-in box) must
+// not also list a plain "Other" above it.
+export const withoutOther = (options) => options.filter((o) => !/^other\s*(…|\.\.\.)?$/i.test(text(o).trim()))
+
 // Same rule for lists of objects: say which field holds the wording.
 export function alphabetizeBy(list, pick, keepOrder = false) {
   const order = alphabetize(list.map(pick), keepOrder)

@@ -49,6 +49,18 @@ export default function ItemDetail({ item, today, onEdit, onClose }) {
       )}
 
       {item.vendor && <Field k="Store / brand" v={item.vendor} />}
+      {item.model && <Field k="Model number" v={item.model} />}
+      {item.serial && <Field k="Serial number" v={item.serial} />}
+      {item.boughtAt && (
+        <div className="detail-block">
+          <div className="k">Purchased at</div>
+          <div className="v">
+            {item.boughtAt}
+            {item.boughtAddr && <div><a href={'https://maps.apple.com/?q=' + encodeURIComponent(item.boughtAt + ', ' + item.boughtAddr)} target="_blank" rel="noopener noreferrer">📍 {item.boughtAddr}</a></div>}
+            {item.boughtPhone && <div><a href={'tel:' + item.boughtPhone.replace(/[^0-9+]/g, '')}>📞 {item.boughtPhone}</a></div>}
+          </div>
+        </div>
+      )}
       {item.purchaseDate && <Field k="Purchased" v={fmt(item.purchaseDate)} />}
       {item.price && <Field k="Price" v={/^\$/.test(item.price) ? item.price : '$' + item.price} />}
       {item.notes && <Field k="Notes" v={item.notes} multiline />}

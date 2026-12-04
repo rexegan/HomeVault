@@ -20,12 +20,12 @@ import { POOL_TYPES, POOL_SURFACES, POOL_SANITIZERS } from './pool.js'
 import { LAWN_PRODUCTS } from './lawnProducts.js'
 import { KITS, KIT_ORDER } from './roomKits.js'
 import { CATEGORIES as UTILITIES, providerOptions, parseLocation } from './utilities.js'
-import { FINISH_KINDS, whereFor, BRANDS, STORES, FLOOR_CATEGORIES, PAINT_GRADES, GENERIC_TIERS, SHEENS, FINISH_TYPES, TILE_SIZES } from '../components/FinishesForm.jsx'
+import { FINISH_KINDS, whereFor, BRANDS, STORES, FLOOR_CATEGORIES, PAINT_GRADES, GENERIC_TIERS, SHEENS, FINISH_TYPES, TILE_SIZES, FLOOR_BRANDS, CARPET_PADS, PAD_THICKNESS } from '../components/FinishesForm.jsx'
 import { LAWN_AREAS, STATUSES, SIZES, KINDS as LAWN_KINDS, STORES as LAWN_STORES, PROFILE as LAWN_PROFILE } from '../components/LawnView.jsx'
 import { IMPROVEMENT_KINDS } from '../components/CostBasis.jsx'
 import { HOLDERS } from '../components/StashView.jsx'
 import { TRADES } from '../components/ProsView.jsx'
-import { HARDWARE_CHAINS } from '../components/ItemForm.jsx'
+import { SHOP_KINDS } from './shops.js'
 import { FINANCE_SECTIONS } from '../components/FinanceView.jsx'
 import { MONEY_SECTIONS } from '../components/MoneyView.jsx'
 
@@ -67,8 +67,8 @@ export function buildCatalog({ address = '', civicInfo = null } = {}) {
       lists: [
         L('item.category', 'Type (Warranty, Receipt, Manual…)', CATEGORIES.map((c) => c.label), { addOnly: true, keepOrder: true }),
         ...ROOM_LISTS.map(([name, list]) => L(k('items', name), name, list, { sub: '“What is it?” choices, by kind of room' })),
-        L('item.hardwareStore', 'Where was it purchased? (sheds, barns & workshops)', HARDWARE_CHAINS,
-          { note: 'Hardware stores found near your home are added to this list automatically.' }),
+        ...SHOP_KINDS.map((kd) => L(k('item.store', kd.label), kd.id === 'general' ? 'Everything else' : kd.label, kd.chains,
+          { sub: 'Purchased at: the big names, by kind of store', note: 'Stores found within 25 miles of your home are added to this list automatically.' })),
       ],
     },
     {
@@ -83,6 +83,9 @@ export function buildCatalog({ address = '', civicInfo = null } = {}) {
         L('finish.sheen', 'Sheen', SHEENS, { keepOrder: true }),
         L('finish.floorCategory', 'What type of flooring?', Object.keys(FLOOR_CATEGORIES), { noRename: true }),
         ...floorCats.map((cat) => L(k('finish.floorType', cat), cat, FLOOR_CATEGORIES[cat]?.options || [], { sub: 'Flooring: the specific type, by kind of flooring' })),
+        ...floorCats.map((cat) => L(k('finish.floorBrand', cat), cat, FLOOR_BRANDS[cat] || BRANDS.Flooring, { sub: 'Flooring brand, by kind of flooring' })),
+        L('finish.padding', 'Carpet: type of padding', CARPET_PADS),
+        L('finish.padThickness', 'Carpet: padding thickness', PAD_THICKNESS, { keepOrder: true }),
         ...TILE_SIZES.map((g) => L(k('finish.tileSize', g.label), g.label, g.options, { sub: 'Size of tile', keepOrder: true, arrange: bySize })),
         ...finishKinds.map((kind) => L(k('finish.store', kind), kind, STORES[kind] || STORES.Other,
           { sub: 'Bought at, by kind of work', note: 'Stores found near your home are added to this list automatically.' })),

@@ -2,7 +2,7 @@ import { Icon } from '../lib/icons.jsx'
 import { useState } from 'react'
 import { INTAKE, INTAKE_TOTAL, KEY_FIELDS } from '../lib/intake.js'
 import { formatPrice } from '../lib/storage.js'
-import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { alphabetize, alphabetizeBy, withoutOther } from '../lib/alpha.js'
 import { listOf, editable, k } from '../lib/lists.js'
 
 // The Home Profile: the full intake questionnaire, inside the app — but now every
@@ -134,7 +134,7 @@ function HoaField({ item, value, onChange }) {
 
 function Field({ item, value, onChange, isFiled, onFile, onAddPro }) {
   if (item.id === KEY_FIELDS.hoa) return <HoaField item={item} value={value} onChange={onChange} />
-  if (editable(item.options)) item = { ...item, options: listOf(k('intake', item.id), item.options) }
+  if (editable(item.options)) item = { ...item, options: withoutOther(listOf(k('intake', item.id), item.options)) }
   const filled = value.trim() !== ''
   const isDate = /\bdate\b/i.test(item.q)
   const handleChange = (v) => onChange(isDate ? maskDate(v) : v)

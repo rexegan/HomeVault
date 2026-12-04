@@ -5,7 +5,7 @@ import { ocrImage, parseReceipt } from '../lib/scan.js'
 import { saveFile } from '../lib/db.js'
 import { Icon } from '../lib/icons.jsx'
 import { formatPrice } from '../lib/storage.js'
-import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { alphabetize, alphabetizeBy, withoutOther } from '../lib/alpha.js'
 import { listOf, groupsOf, bySize, k } from '../lib/lists.js'
 
 // One Paint / Flooring / Wallpaper entry. Where, brand and store are dropdowns
@@ -63,6 +63,48 @@ export const BRANDS = {
     'Schlage', 'Baldwin', 'Emtek', 'Richelieu', 'Hickory Hardware'],
   'Other': [],
 }
+
+// Flooring brands depend on what the floor is made of: carpet mills are not the
+// hardwood mills. A kind of flooring without its own list falls back to the general one.
+export const FLOOR_BRANDS = {
+  'Carpet': ['Shaw', 'Mohawk', 'Karastan', 'Stainmaster', 'SmartStrand (Mohawk)', 'Dream Weaver', 'Engineered Floors', 'Phenix', 'Dixie Home', 'Fabrica', 'Masland',
+    'Anderson Tuftex', 'Tuftex', 'Godfrey Hirst', 'LifeProof', 'Home Decorators Collection', 'TrafficMaster', 'Bigelow', 'Horizon', 'Aladdin', 'Milliken', 'Nourison',
+    'Couristan', 'Stanton', 'Kane Carpet', 'Royalty Carpet Mills', 'Southwind', 'Lexmark', 'Marquis Industries', 'Gulistan', 'Camelot', 'Moda', 'Lees', 'Tigressá',
+    'Innovia', 'Resista', 'Downs', 'Philadelphia Commercial', 'Patcraft', 'Mannington Commercial', 'J+J Flooring', 'Tarkett', 'Foss Floors', 'Interface (carpet tile)',
+    'FLOR (carpet tile)', 'Shaw Floorigami (carpet tile)', 'Hibernia Woolen Mills', 'Unique Carpets', 'Prestige Mills', 'Antrim', 'Rosecore', 'Crescent',
+    'Earth Weave', "Nature's Carpet", 'Beaulieu', 'Empire Today'],
+  'Wood': ['Bruce', 'Shaw', 'Mohawk', 'Mannington', 'Armstrong / AHF', 'Anderson Tuftex', 'Mirage', 'Mullican', 'Somerset', 'Kährs', 'Bella Cera', 'Bellawood',
+    'Carlisle Wide Plank', 'Mercier', 'Lauzon', 'Columbia', 'Robbins', 'Hartco', 'HomerWood', 'Johnson Hardwood', 'Hallmark Floors', 'DuChâteau', 'Provenza',
+    'Regal Hardwoods', 'Real Wood Floors', 'Urban Floor', 'Garrison', 'Palmetto Road', 'Monarch Plank', 'Naturally Aged Flooring', 'Home Legend', 'Malibu Wide Plank',
+    'Heritage Mill', 'Blue Ridge', 'Virginia Mill Works', 'Cali', 'From The Forest', 'Appalachian Flooring', 'Sheoga', 'Boen', 'Junckers', 'LM Flooring', 'Triangulo',
+    'Local sawmill / custom milled', 'Reclaimed lumber yard'],
+  'Tile': ['Daltile', 'MSI', 'Marazzi', 'American Olean', 'Emser', 'Florida Tile', 'Crossville', 'Arizona Tile', 'Bedrosians', 'Merola Tile', 'Jeffrey Court',
+    'Interceramic', 'Porcelanosa', 'Mohawk', 'Shaw', 'Happy Floors', 'Eleganza', 'Anatolia', 'Ragno', 'Atlas Concorde', 'Del Conca', 'Florim', 'Mediterranea',
+    'StonePeak', 'Tesoro', 'Ann Sacks', 'Walker Zanger', 'TileBar', 'The Tile Shop', 'LifeProof', 'TrafficMaster', 'Satori', 'Elida Ceramica', 'Style Selections',
+    'Ivy Hill Tile', 'SomerTile', 'Roca', 'Vitromex'],
+  'Laminate': ['Pergo', 'Mohawk RevWood', 'Shaw', 'Mannington Restoration', 'Quick-Step', 'Armstrong', 'AquaGuard', 'Dream Home', 'TrafficMaster',
+    'Home Decorators Collection', 'LifeProof', 'Style Selections', 'allen + roth', 'Bruce', 'Tarkett', 'Kronotex', 'Swiss Krono', 'Inhaus', 'Kaindl', 'BerryAlloc',
+    'Balterio', 'Egger', 'Lamett', 'Golden Select', 'Select Surfaces', 'Republic Floor', 'Bel-Air', 'Eternity', 'Garrison', 'Lions Floor'],
+  'Vinyl': ['COREtec', 'LifeProof', 'Shaw Floorté', 'Mohawk SolidTech', 'Mannington Adura', 'Karndean', 'Armstrong', 'Pergo Extreme', 'SmartCore', 'NuCore',
+    'CoreLuxe', 'MSI Everlife', 'Flooret', 'Cali Vinyl', 'Provenza MaxCore', 'Congoleum', 'Tarkett', 'TrafficMaster', 'Home Decorators Collection', 'Style Selections',
+    'Stainmaster', 'Happy Feet', 'Southwind', 'Engineered Floors', 'Dixie Home TruCor', 'Paradigm', 'Republic Floor', 'Hallmark Courtier', 'EarthWerks',
+    'Metroflor Engage', 'Nafco', 'Beauflor', 'IVC', 'Proximity Mills', 'Doma', 'Next Floor', 'Raskin Gorilla Floors', 'Lions Floor'],
+  'Natural stone': ['MSI', 'Daltile', 'Arizona Tile', 'Bedrosians', 'Emser', 'Marble Systems', 'Stone Source', 'Walker Zanger', 'Ann Sacks', 'The Tile Shop',
+    'Jeffrey Court', 'Anatolia', 'Local stone yard'],
+  'Brick': ['Acme Brick', 'Old Mill Brick', 'Glen-Gery', 'General Shale', 'Pine Hall Brick', 'Belden', 'McNear', 'Meridian Brick', 'Local brickyard', 'Reclaimed brick'],
+  'Concrete': ['Quikrete', 'Sakrete', 'Sika', 'Behr', 'Sherwin-Williams H&C', 'Rust-Oleum', 'Valspar', 'Kemiko', 'Brickform', 'Local concrete contractor'],
+  'Epoxy / garage coating': ['Rust-Oleum EpoxyShield', 'Rust-Oleum RockSolid', 'Behr', 'Sherwin-Williams ArmorSeal', 'Legacy Industrial', 'ArmorPoxy', 'Garage Experts',
+    'Penntek', 'Swisstrax', 'RaceDeck', 'Gladiator', 'Quikrete'],
+  'Bamboo': ['Cali', 'Teragren', 'Home Decorators Collection', 'Ambient', 'Plyboo', 'Morning Star', 'ECOfusion', 'Trinity', 'Islander'],
+  'Cork': ['Wicanders', 'WE Cork', 'Globus Cork', 'Cali', 'APC Cork', 'US Floors', 'Heritage Mill', 'QEP', 'Forna'],
+  'Linoleum': ['Forbo Marmoleum', 'Armstrong', 'Tarkett', 'Gerflor'],
+}
+
+// What goes under carpet.
+export const CARPET_PADS = ['Rebond foam — 6 lb', 'Rebond foam — 8 lb', 'Rebond foam — 10 lb', 'Memory foam', 'Frothed foam', 'Prime urethane foam',
+  'Felt / fiber', 'Synthetic fiber', 'Flat (slab) rubber', 'Waffle rubber', 'Wool', 'Moisture-barrier pad', 'Pet / spill-guard pad',
+  'Attached cushion (no separate pad)', 'Glue-down, no pad', 'Kept the existing pad']
+export const PAD_THICKNESS = ['1/4 inch', '3/8 inch', '7/16 inch', '1/2 inch', '9/16 inch']
 
 // Paint lines by brand, grouped into the usual Good / Better / Best retail tiers.
 // (Tiers are how each brand positions its lines at the store — Best usually costs
@@ -180,8 +222,8 @@ export const STORES = {
 
 export function Select({ id, label, value, options, groups, onChange, otherLabel = 'Other…', keepOrder = false }) {
   // `groups` ([{ label, options }]) shows the choices under headings instead of one flat list.
-  if (groups) options = groups.flatMap((gr) => gr.options)
-  else options = alphabetize(options, keepOrder)
+  if (groups) { groups = groups.map((gr) => ({ ...gr, options: withoutOther(gr.options) })); options = groups.flatMap((gr) => gr.options) }
+  else options = alphabetize(withoutOther(options), keepOrder)
   // ' ' (one space) is the "Other…" placeholder: show the type-it-in box straight away.
   const custom = value !== '' && !options.some((o) => (o.value ?? o) === value)
   return (
@@ -288,7 +330,6 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
   const editing = !!entry?.id
   const kind = v('kind') || 'Other'
 
-  const brandOptions = listOf(k('finish.brand', kind), BRANDS[kind] || [])
   // Stores: the usual places for this kind of work, plus real stores near home.
   const baseStores = listOf(k('finish.store', kind), STORES[kind] || STORES.Other)
   const nearby = nearbyStores
@@ -300,6 +341,11 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
   const floorTypesFor = (cat) => listOf(k('finish.floorType', cat), FLOOR_CATEGORIES[cat]?.options || [])
   const floorCat = floorCatKey ? { label: FLOOR_CATEGORIES[floorCatKey]?.label || 'Type of ' + floorCatKey.toLowerCase(), options: floorTypesFor(floorCatKey) } : null
   const floorCatKnown = !!(floorCat && floorCat.options.length)
+  const isCarpet = kind === 'Flooring' && /carpet/i.test(floorCatKey)
+  // Flooring: once the kind of flooring is picked, offer the brands that make it.
+  const brandOptions = kind === 'Flooring' && floorCatKey
+    ? listOf(k('finish.floorBrand', floorCatKey), FLOOR_BRANDS[floorCatKey] || BRANDS.Flooring)
+    : listOf(k('finish.brand', kind), BRANDS[kind] || [])
   const isTile = kind === 'Tile / backsplash' || (kind === 'Flooring' && /tile|stone/i.test(floorCatKey))
   // A brand with its own product lines gets its own list; every other brand shares one.
   const paintLines = (brand) => {
@@ -360,7 +406,8 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
             }}><Icon.trash size={18} /></button>
           )}
           <button className="btn secondary" onClick={onClose}>Cancel</button>
-          <button className="btn" onClick={() => onSave({ ...draft, grade: kind === 'Paint' ? draft.grade : '', floorCategory: kind === 'Flooring' ? draft.floorCategory : '', tileSize: isTile ? (draft.tileSize || '') : '' })}>Save</button>
+          <button className="btn" onClick={() => onSave({ ...draft, grade: kind === 'Paint' ? draft.grade : '', floorCategory: kind === 'Flooring' ? draft.floorCategory : '', tileSize: isTile ? (draft.tileSize || '') : '', padding: isCarpet ? (draft.padding || '') : '', padThickness: isCarpet ? (draft.padThickness || '') : '',
+            finishType: isCarpet ? '' : (draft.finishType || '') })}>Save</button>
         </>
       }>
 
@@ -391,7 +438,7 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
       )}
 
       {brandOptions.length > 0 ? (
-        <Select id="fx-product" label={kind + ' brand'} value={v('product')}
+        <Select id="fx-product" label={(kind === 'Flooring' && floorCatKey ? floorCatKey : kind) + ' brand'} value={v('product')}
           options={brandOptions}
           onChange={(val) => setDraft((d) => {
             const lines = paintLines(val.trim())
@@ -429,7 +476,15 @@ export default function FinishesForm({ area, entry, nearbyStores = [], pros = []
 
       <TextField id="fx-colorName" label={(COLOR_LABEL[kind] || ['Color / pattern — name & code'])[0]} value={v('colorName')}
         onChange={(val) => set('colorName', val)} opt={{ hint: (COLOR_LABEL[kind] || ['', 'e.g. color name and code'])[1] }} />
-      {(kind === 'Paint' || kind === 'Flooring') && (
+      {isCarpet && (
+        <>
+          <Select id="fx-padding" label="Type of padding" value={v('padding')} options={listOf('finish.padding', CARPET_PADS)}
+            onChange={(val) => set('padding', val)} otherLabel="Another padding…" />
+          <Select id="fx-padThickness" label="Padding thickness" value={v('padThickness')} options={listOf('finish.padThickness', PAD_THICKNESS)} keepOrder
+            onChange={(val) => set('padThickness', val)} otherLabel="Another thickness…" />
+        </>
+      )}
+      {(kind === 'Paint' || (kind === 'Flooring' && !isCarpet)) && (
         <Select id="fx-finishType" label={kind === 'Paint' ? 'Type of finish' : 'Finish on the floor'} value={v('finishType')} groups={groupsOf('finish.finishType', FINISH_TYPES)}
           onChange={(val) => set('finishType', val)} otherLabel="Another finish…" />
       )}

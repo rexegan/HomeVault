@@ -3,7 +3,7 @@ import Sheet from './Sheet.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { websiteFor, formatHours } from '../lib/hardware.js'
 import { fetchPoolCompanies, POOL_TYPES, POOL_SURFACES, POOL_SANITIZERS, POOL_GALLONS } from '../lib/pool.js'
-import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { alphabetize, alphabetizeBy, withoutOther } from '../lib/alpha.js'
 import { listOf } from '../lib/lists.js'
 
 // The Swimming Pool's own profile: who built it (real local companies within
@@ -12,6 +12,7 @@ import { listOf } from '../lib/lists.js'
 const YESNO = ['Yes', 'No']
 
 function Select({ id, label, value, options, onChange, allowOther = true }) {
+  if (allowOther) options = withoutOther(options)   // one "Other…", and it opens a type-it-in box
   const custom = value && !options.includes(value)
   return (
     <div className={'intake-field' + (value ? ' filled' : '')}>

@@ -999,10 +999,7 @@ export default function App() {
           item={modal.item}
           presetName={modal.presetName}
           area={store.areaById(state, modal.areaId || modal.item?.areaId)}
-          nearbyStores={(hardware?.stores || []).filter((s) => s.dist <= 25)}
-          storesBusy={storesBusy}
-          hasAddress={!!homeAddress}
-          onNeedStores={loadNearbyStores}
+          homeAddress={homeAddress}
           onSave={saveItem}
           onDelete={removeItem}
           onClose={() => setModal(null)}

@@ -17,7 +17,7 @@ export default function SearchView({ state, today, query, setQuery, onOpenItem }
       .map((it) => ({ it, area: areaById(state, it.areaId) }))
       .filter(({ it, area }) => {
         const cat = categories().find((c) => c.id === it.category)?.label || ''
-        const hay = [it.name, it.vendor, it.notes, cat, area?.name].filter(Boolean).join(' ').toLowerCase()
+        const hay = [it.name, it.vendor, it.model, it.serial, it.boughtAt, it.notes, cat, area?.name].filter(Boolean).join(' ').toLowerCase()
         return hay.includes(q)
       })
   }, [state, query])

@@ -8,18 +8,16 @@ import { suggestionsFor } from '../lib/suggestions.js'
 import { sameStore } from '../lib/purchases.js'
 import FileThumb from './FileThumb.jsx'
 import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
-import { listOf } from '../lib/lists.js'
+import { listOf, k } from '../lib/lists.js'
+import { shopKindFor, shopsNear, shopsBackup, shopsOfKind, SHOP_RADIUS } from '../lib/shops.js'
 
-// Big names to offer when the nearby-store list isn't available yet.
-export const HARDWARE_CHAINS = ['Home Depot', "Lowe's", 'Ace Hardware', 'Tractor Supply', 'Harbor Freight', 'True Value', 'Northern Tool', 'Atwoods']
-
-// Sheds, barns and workshops hold tools and equipment, so "where it was bought"
-// is a pick-list of the hardware stores near the home.
+// Sheds, barns and workshops hold tools and equipment. Before "Purchased at" had
+// its own line, the store for those items was saved on the store / brand line.
 const isHardwareArea = (area) => area?.variant === 'shed' || /shed|barn|workshop/i.test(area?.name || '')
 
 // Add or edit a stored item (warranty / receipt / manual / appliance / …),
 // including photo & PDF attachments.
-export default function ItemForm({ item, area, presetName, nearbyStores = [], storesBusy = false, hasAddress = false, onNeedStores, onSave, onDelete, onClose }) {
+export default function ItemForm({ item, area, presetName, homeAddress = '', onSave, onDelete, onClose }) {
   const suggestions = suggestionsFor(area?.name)
   const editing = !!item
   const [name, setName] = useState(item?.name || presetName || '')
@@ -31,36 +29,45 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
   })
   const [category, setCategory] = useState(item?.category || 'warranty')
   const [qty, setQty] = useState(String(item?.qty || '1'))
-  const [vendor, setVendor] = useState(item?.vendor || '')
-  const [vendorOther, setVendorOther] = useState(false)
-  const storePick = isHardwareArea(area)
+  const oldStore = !!item && !item.boughtAt && isHardwareArea(area)
+  const [vendor, setVendor] = useState(oldStore ? '' : (item?.vendor || ''))
+  const [model, setModel] = useState(item?.model || '')
+  const [serial, setSerial] = useState(item?.serial || '')
+  const [boughtAt, setBoughtAt] = useState(item?.boughtAt || (oldStore ? item.vendor || '' : ''))
+  const [boughtAddr, setBoughtAddr] = useState(item?.boughtAddr || '')
+  const [boughtPhone, setBoughtPhone] = useState(item?.boughtPhone || '')
+  const [boughtOther, setBoughtOther] = useState(false)
 
-  // One line per store name, closest first: "Name · City · 3.2 mi".
-  const nearOptions = (() => {
-    const seen = new Set(), out = []
-    for (const st of nearbyStores) {
-      const key = st.name.toLowerCase()
-      if (seen.has(key)) continue
-      seen.add(key)
-      const city = (st.addr || '').split(', ').pop()
-      out.push({ value: st.name, text: [st.name, city, st.distLabel].filter(Boolean).join(' · ') })
-    }
-    return out
-  })()
-  // The big chains are always offered, minus any already found nearby.
-  const chainOptions = listOf('item.hardwareStore', HARDWARE_CHAINS)
-    .filter((n) => !nearOptions.some((o) => sameStore(o.value, n)))
-    .map((n) => ({ value: n, text: n }))
-  // An item saved as "Harbor Freight" still lines up with "Harbor Freight Tools".
-  const allStores = [...nearOptions, ...chainOptions]
-  const vendorMatch = allStores.find((o) => o.value === vendor) || allStores.find((o) => sameStore(o.value, vendor))
-  const vendorListed = !!vendorMatch
-
-  // Look up the stores near the home the first time this list is needed.
+  // "Purchased at": the stores near the home that sell this kind of thing.
+  const kind = shopKindFor(name, area)
+  const [near, setNear] = useState({ shops: [], state: homeAddress ? 'busy' : 'none' })
+  const [slow, setSlow] = useState([])
   useEffect(() => {
-    if (storePick && !nearbyStores.length) onNeedStores?.()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storePick])
+    if (!homeAddress) return
+    let live = true
+    shopsNear(homeAddress).then((res) => { if (live) setNear({ shops: res.shops, state: res.ok ? 'ok' : 'down', lat: res.lat, lon: res.lon }) })
+      .catch(() => { if (live) setNear({ shops: [], state: 'down' }) })
+    return () => { live = false }
+  }, [homeAddress])
+  useEffect(() => {
+    if (near.state !== 'down' || near.lat == null) return
+    let live = true
+    shopsBackup(kind, near.lat, near.lon).then((list) => { if (live) setSlow(list) })
+    return () => { live = false }
+  }, [near.state, near.lat, near.lon, kind.id])   // eslint-disable-line react-hooks/exhaustive-deps
+  const nearStores = shopsOfKind(near.state === 'ok' ? near.shops : slow, kind)
+  const bigNames = listOf(k('item.store', kind.label), kind.chains).filter((n) => !nearStores.some((st) => sameStore(st.name, n)))
+  const pickedStore = nearStores.find((st) => st.name === boughtAt) || (boughtAt ? nearStores.find((st) => sameStore(st.name, boughtAt)) : null)
+  const boughtListed = !!pickedStore || bigNames.includes(boughtAt)
+  const boughtTyped = boughtOther || (boughtAt !== '' && !boughtListed)
+  const pickStore = (v) => {
+    if (v === '__other') { setBoughtOther(true); setBoughtAt(''); return }
+    setBoughtOther(false)
+    const st = nearStores.find((x) => x.name === v)
+    setBoughtAt(v)
+    setBoughtAddr(st?.addr || '')
+    setBoughtPhone(st?.phone || '')
+  }
   const [purchaseDate, setPurchaseDate] = useState(item?.purchaseDate || '')
   const [warrantyExpires, setWarrantyExpires] = useState(item?.warrantyExpires || '')
   const [price, setPrice] = useState(item?.price || '')
@@ -97,6 +104,11 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
       category,
       qty,
       vendor: vendor.trim(),
+      model: model.trim(),
+      serial: serial.trim(),
+      boughtAt: boughtAt.trim(),
+      boughtAddr: boughtAt.trim() ? boughtAddr.trim() : '',
+      boughtPhone: boughtAt.trim() ? boughtPhone.trim() : '',
       purchaseDate,
       warrantyExpires,
       price: formatPrice(price),
@@ -149,55 +161,72 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
       </div>
 
       <div className="field">
-        <label>Type</label>
-        <div className="cat-picker">
+        <label>What kind of record is this?</label>
+        <div className="cat-picker" role="radiogroup" aria-label="What kind of record is this?">
           {categories().map((c) => (
-            <button key={c.id} className={category === c.id ? 'on' : ''} onClick={() => setCategory(c.id)}>{c.label}</button>
+            <button key={c.id} type="button" role="radio" aria-checked={category === c.id} className={category === c.id ? 'on' : ''}
+              onClick={() => setCategory(c.id)}>{category === c.id ? '✓ ' : ''}{c.label}</button>
           ))}
         </div>
+        <div className="hint">A label only: it sets the icon and the tag you see on this item in lists, search and the report. It does not change the boxes below.</div>
       </div>
 
-      {storePick ? (
-        <div className="field">
-          <label>Where was it purchased?</label>
-          <select
-            className="item-quickpick"
-            value={vendorOther || (vendor && !vendorListed) ? '__other' : (vendorMatch?.value || '')}
-            onChange={(e) => {
-              const v = e.target.value
-              if (v === '__other') { setVendorOther(true); setVendor('') }
-              else { setVendorOther(false); setVendor(v) }
-            }}
-          >
-            <option value="">Pick a store…</option>
-            {nearOptions.length > 0 && (
-              <optgroup label="Near your home">
-                {nearOptions.map((o) => <option key={o.value} value={o.value}>{o.text}</option>)}
-              </optgroup>
-            )}
-            <optgroup label={nearOptions.length ? 'Other big stores' : 'Big stores'}>
-              {alphabetize(chainOptions).map((o) => <option key={o.value} value={o.value}>{o.text}</option>)}
+      <div className="field">
+        <label htmlFor="item-vendor">Store / brand</label>
+        <input id="item-vendor" type="text" value={vendor} placeholder="e.g. LG, Ashley, La-Z-Boy"
+          onChange={(e) => setVendor(e.target.value)} />
+      </div>
+
+      <div className="field">
+        <label htmlFor="item-model">Model number</label>
+        <input id="item-model" type="text" value={model} placeholder="On the tag or the label"
+          autoCapitalize="characters" autoCorrect="off" spellCheck={false} onChange={(e) => setModel(e.target.value)} />
+      </div>
+
+      <div className="field">
+        <label htmlFor="item-serial">Serial number</label>
+        <input id="item-serial" type="text" value={serial} placeholder="On the tag or the label"
+          autoCapitalize="characters" autoCorrect="off" spellCheck={false} onChange={(e) => setSerial(e.target.value)} />
+      </div>
+
+      <div className="field">
+        <label htmlFor="item-bought">Purchased at</label>
+        <select id="item-bought" className="item-quickpick"
+          value={boughtTyped ? '__other' : (pickedStore?.name || boughtAt)}
+          onChange={(e) => pickStore(e.target.value)}>
+          <option value="">Pick a store…</option>
+          {nearStores.length > 0 && (
+            <optgroup label={kind.label + ' near your home'}>
+              {nearStores.map((st) => <option key={st.name} value={st.name}>{[st.name, st.city, st.distLabel].filter(Boolean).join(' · ')}</option>)}
             </optgroup>
-            <option value="__other">Somewhere else…</option>
-          </select>
-          {(vendorOther || (vendor && !vendorListed)) && (
-            <input type="text" value={vendor} placeholder="Type the store or company"
-              onChange={(e) => setVendor(e.target.value)} style={{ marginTop: 8 }} />
           )}
-          <div className="hint">
-            {storesBusy ? 'Finding the hardware stores near your home…'
-              : nearbyStores.length ? 'Hardware stores near your home, closest first, then the big chains.'
-              : hasAddress ? 'Could not look up nearby stores just now, so these are the big chains.'
-              : 'Add your address in Home Profile and this list will show the hardware stores near you.'}
+          <optgroup label={nearStores.length ? 'Other big names' : 'Big names'}>
+            {alphabetize(bigNames).map((n) => <option key={n} value={n}>{n}</option>)}
+          </optgroup>
+          <option value="__other">Somewhere else…</option>
+        </select>
+        {boughtTyped && (
+          <input type="text" value={boughtAt} placeholder="Type the store or company" aria-label="Store name"
+            onChange={(e) => setBoughtAt(e.target.value)} style={{ marginTop: 8 }} />
+        )}
+        <div className="hint">
+          {near.state === 'busy' ? 'Finding ' + kind.label.toLowerCase() + ' within ' + SHOP_RADIUS + ' miles of your home…'
+            : nearStores.length ? kind.label + ' within ' + SHOP_RADIUS + ' miles of your home, closest first, then the big names.'
+            : near.state === 'ok' ? 'The map shows no ' + kind.label.toLowerCase() + ' within ' + SHOP_RADIUS + ' miles, so these are the big names.'
+            : near.state === 'down' ? 'Could not reach the map just now, so these are the big names.'
+            : 'Add your address in Home Profile and this list will show the stores near you.'}
+        </div>
+        {(boughtAt.trim() !== '' || boughtAddr || boughtPhone) && (
+          <div className="store-card">
+            <label htmlFor="item-bought-addr">Store address</label>
+            <input id="item-bought-addr" type="text" value={boughtAddr} placeholder="Not on the map — type it in if you want it saved"
+              onChange={(e) => setBoughtAddr(e.target.value)} />
+            <label htmlFor="item-bought-phone">Store phone</label>
+            <input id="item-bought-phone" type="tel" inputMode="tel" value={boughtPhone} placeholder="Not on the map — type it in if you want it saved"
+              onChange={(e) => setBoughtPhone(e.target.value)} />
           </div>
-        </div>
-      ) : (
-        <div className="field">
-          <label>Store / brand / company</label>
-          <input type="text" value={vendor} placeholder="e.g. Home Depot, LG, ABC Roofing"
-            onChange={(e) => setVendor(e.target.value)} />
-        </div>
-      )}
+        )}
+      </div>
 
       <div className="field-row">
         <div className="field">
@@ -220,7 +249,7 @@ export default function ItemForm({ item, area, presetName, nearbyStores = [], st
 
       <div className="field">
         <label>Notes</label>
-        <textarea value={notes} placeholder="Model #, serial #, where you bought it, anything to remember…"
+        <textarea value={notes} placeholder="Color, size, who it belongs to, anything else to remember…"
           onChange={(e) => setNotes(e.target.value)} />
       </div>
 

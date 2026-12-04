@@ -11,7 +11,7 @@
 // Keys are plain text. Lists that hang off another choice (brands for Paint,
 // brands for Flooring…) use "parent::choice", however deep that goes.
 
-import { alphabetize } from './alpha.js'
+import { alphabetize, withoutOther } from './alpha.js'
 
 const KEY = 'homevault:lists:v1'
 let cache = null
@@ -74,7 +74,7 @@ const isYesNo = (o) => Array.isArray(o) && o.length === 2 && o[0] === 'Yes' && o
 export const editable = (o) => Array.isArray(o) && o.length > 0 && !isYesNo(o) && o.every((x) => typeof x === 'string')
 export const fieldsOf = (prefix, fields) => fields.map((f) => {
   const [key, label, opt = {}] = f
-  if (editable(opt.options)) return [key, label, { ...opt, options: listOf(k(prefix, key), opt.options) }]
+  if (editable(opt.options)) return [key, label, { ...opt, options: withoutOther(listOf(k(prefix, key), opt.options)) }]
   if (editable(opt.multi)) return [key, label, { ...opt, multi: listOf(k(prefix, key), opt.multi) }]
   return f
 })
