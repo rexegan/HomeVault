@@ -348,8 +348,12 @@ export default function App() {
     if (sample.vehicles) setVehicles(sample.vehicles.map((v) => ({ id: store.newProId(), ...v, log: (v.log || []).map((e) => ({ id: store.newProId(), files: [], ...e })) })))
     if (sample.finance) setFinance((f) => ({ ...f, ...sample.finance }))
     if (sample.lawn) setLawn({ profile: sample.lawn.profile, entries: sample.lawn.entries.map((e) => ({ id: store.newProId(), ...e })) })
+    loadSampleStash(sample)
     flash('Sample home loaded — explore away!')
   }
+  // The made-up "Where'd I put this?" entries. Added alongside anything already written down, never in place of it.
+  const loadSampleStash = (sample = buildSample(today)) =>
+    setStash((l) => [...l.filter((e) => !String(e.id).startsWith('st-s')), ...(sample.stash || [])])
 
   // Lawn & Landscape: profile + stacked job log.
   const [lawn, setLawn] = useState(() => {
@@ -411,9 +415,11 @@ export default function App() {
     try {
       const u = new URL(window.location.href)
       if (u.searchParams.has('sample')) {
+        const only = u.searchParams.get('sample')
         u.searchParams.delete('sample')
         window.history.replaceState({}, '', u.pathname + (u.search || '') + u.hash)
-        loadSample()
+        // ?sample=stash adds just the "Where'd I put this?" examples and leaves everything else alone.
+        if (only === 'stash') { loadSampleStash(); flash('15 sample entries added') } else loadSample()
       }
     } catch { /* ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps

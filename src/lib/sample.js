@@ -315,5 +315,24 @@ export function buildSample(today) {
       { id: 'imp-s3', kind: 'New cabinets', what: 'Shaker kitchen cabinets, soft-close', where: 'Kitchen', date: '09/10/2023', cost: '$12,800' },
     ],
   }
-  return { items, intake, care, pros, finishes, pool, lawn, finance, vehicles, emergency, money: moneySample }
+  // "Where'd I put this?": the small things every house loses track of. All made up.
+  const stash = [
+    ['Spare truck key', '2-Car Garage', 'Pegboard', 'Second hook from the left, behind the tape measure', 'Black fob on a red tag'],
+    ['Passports', 'Master Closet', 'Fire safe', 'Blue folder on the top shelf of the safe', 'All four. Check the renewal dates before any trip'],
+    ['Christmas lights', 'Storage Shed', 'Bin / tote', 'Red-lid tote on the back wall, top rack', 'Outdoor strands and the two timers'],
+    ['Flashlights', 'Kitchen', 'Kitchen drawer', 'Drawer left of the stove', 'Two flashlights and a pack of AA batteries'],
+    ['Extra batteries (AA, AAA, 9-volt)', 'Laundry Room', 'Cabinet', 'Upper cabinet above the dryer, clear box', '9-volts are for the smoke detectors'],
+    ['Birth certificates', 'Study', 'File cabinet', 'Top drawer, folder marked Vital Records', 'Certified copies, one per person'],
+    ['Spare house key', 'Mudroom', 'Cabinet', 'Hook inside the left cabinet door', 'Green key cover'],
+    ['Wrapping paper and gift bags', 'Hall Closet', 'Closet floor', 'Tall tub standing in the right corner', 'Ribbon and tape are in the lid'],
+    ['Candles and matches', 'Dining Room', 'Cabinet', 'Buffet, left door, bottom shelf', 'For when the power goes out'],
+    ['Phone chargers and spare cables', 'Study', 'Desk drawer', 'Bottom right drawer, in the zip bag', ''],
+    ['Spare reading glasses', 'Master Bedroom', 'Nightstand', 'Top drawer, window side', ''],
+    ['First-aid kit', 'Hall Closet', 'Closet shelf', 'Top shelf, red bag', 'Restocked in the spring'],
+    ['Sewing kit', 'Master Closet', 'Closet shelf', 'Small tin on the second shelf', 'Extra shirt buttons are in the envelope'],
+    ['Pool test strips', '2-Car Garage', 'Garage shelf', 'Middle shelf by the side door', 'Keep them dry. Check the date on the bottle'],
+    ['Tape measure and picture-hanging kit', 'Kitchen', 'Junk drawer', 'Drawer under the coffee maker', ''],
+  ].map(([what, room, holder, spot, notes], i) => ({ id: 'st-s' + (i + 1), what, room, holder, spot, notes, files: [], pin: null, added: d(-(i * 9 + 3)) }))
+
+  return { items, intake, care, pros, finishes, pool, lawn, finance, vehicles, emergency, money: moneySample, stash }
 }
