@@ -42,6 +42,7 @@ import { careTasks, careCounts } from './lib/maintenance.js'
 import { buildSample } from './lib/sample.js'
 import { INTAKE_QUESTIONS, INTAKE_TOTAL, KEY_FIELDS } from './lib/intake.js'
 import { geocodeAddress, findHardwareStores } from './lib/hardware.js'
+import { shopsNear } from './lib/shops.js'
 
 export default function App() {
   const [state, setState] = useState(store.load)
@@ -190,6 +191,13 @@ export default function App() {
   // has ever been opened. Uses the Home Profile address, same as that screen.
   const [storesBusy, setStoresBusy] = useState(false)
   const homeAddress = (intake?.[KEY_FIELDS.address] || '').trim()
+  // Start finding the stores near the home quietly, a few seconds after the app
+  // opens, so "Purchased at" has them ready (kept on the device for a month).
+  useEffect(() => {
+    if (!homeAddress) return
+    const t = setTimeout(() => { shopsNear(homeAddress) }, 5000)
+    return () => clearTimeout(t)
+  }, [homeAddress])
   const loadNearbyStores = async () => {
     if (storesBusy || hardware?.stores?.length || !homeAddress) return
     setStoresBusy(true)

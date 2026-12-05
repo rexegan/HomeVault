@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Sheet from './Sheet.jsx'
 import { Icon } from '../lib/icons.jsx'
 import { categories } from '../lib/defaults.js'
@@ -7,9 +7,9 @@ import { formatPrice } from '../lib/storage.js'
 import { suggestionsFor } from '../lib/suggestions.js'
 import { sameStore } from '../lib/purchases.js'
 import FileThumb from './FileThumb.jsx'
-import { alphabetize, alphabetizeBy } from '../lib/alpha.js'
+import { alphabetize, withoutOther } from '../lib/alpha.js'
 import { listOf, k } from '../lib/lists.js'
-import { shopKindFor, shopsNear, shopsBackup, shopsOfKind, SHOP_RADIUS } from '../lib/shops.js'
+import { shopKindFor, shopsNear, shopsQuick, shopPhone, shopsOfKind, shopsSplit, SHOP_RADIUS, SHOP_CLOSE } from '../lib/shops.js'
 
 // Sheds, barns and workshops hold tools and equipment. Before "Purchased at" had
 // its own line, the store for those items was saved on the store / brand line.
@@ -38,35 +38,68 @@ export default function ItemForm({ item, area, presetName, homeAddress = '', onS
   const [boughtPhone, setBoughtPhone] = useState(item?.boughtPhone || '')
   const [boughtOther, setBoughtOther] = useState(false)
 
-  // "Purchased at": the stores near the home that sell this kind of thing.
+  // The item's name decides the kind of thing it is, and that sets both lists:
+  // the brands that make it, and the stores that sell it within about an hour's drive.
   const kind = shopKindFor(name, area)
-  const [near, setNear] = useState({ shops: [], state: homeAddress ? 'busy' : 'none' })
-  const [slow, setSlow] = useState([])
+  const brands = alphabetize(withoutOther(listOf(k('item.brand', kind.label), kind.brands)))
+  const brandListed = brands.find((b) => b.toLowerCase() === vendor.trim().toLowerCase()) || ''
+  const [brandOther, setBrandOther] = useState(() => vendor !== '' && !brandListed)
+  const brandTyped = brandOther || (vendor !== '' && !brandListed)
+
+  // Two answers feed the list. The full one (every kind of store, with phone
+  // numbers) is asked for once when the app opens and kept for a month; until it
+  // is in, a quick search for just this kind of store fills the list.
+  const [full, setFull] = useState(null)
+  const [quick, setQuick] = useState({ id: '', shops: [], ok: false })
   useEffect(() => {
     if (!homeAddress) return
     let live = true
-    shopsNear(homeAddress).then((res) => { if (live) setNear({ shops: res.shops, state: res.ok ? 'ok' : 'down', lat: res.lat, lon: res.lon }) })
-      .catch(() => { if (live) setNear({ shops: [], state: 'down' }) })
+    shopsNear(homeAddress).then((res) => { if (live && res.ok) setFull(res.shops) }).catch(() => {})
     return () => { live = false }
   }, [homeAddress])
   useEffect(() => {
-    if (near.state !== 'down' || near.lat == null) return
+    if (!homeAddress || full) return
     let live = true
-    shopsBackup(kind, near.lat, near.lon).then((list) => { if (live) setSlow(list) })
-    return () => { live = false }
-  }, [near.state, near.lat, near.lon, kind.id])   // eslint-disable-line react-hooks/exhaustive-deps
-  const nearStores = shopsOfKind(near.state === 'ok' ? near.shops : slow, kind)
+    // While the name is being typed, wait for a pause before searching.
+    const t = setTimeout(() => {
+      shopsQuick(homeAddress, kind).then((res) => { if (live) setQuick({ id: kind.id, shops: res.shops, ok: res.ok }) })
+    }, custom ? 700 : 0)
+    return () => { live = false; clearTimeout(t) }
+  }, [homeAddress, kind.id, !!full])   // eslint-disable-line react-hooks/exhaustive-deps
+  const quickHere = quick.id === kind.id
+  const lookup = !homeAddress ? 'none' : full || (quickHere && quick.ok) ? 'ok' : quickHere ? 'down' : 'busy'
+  const split = shopsSplit(full ? shopsOfKind(full, kind) : quickHere ? quick.shops : [])
+  const nearStores = [...split.near, ...split.far]
   const bigNames = listOf(k('item.store', kind.label), kind.chains).filter((n) => !nearStores.some((st) => sameStore(st.name, n)))
   const pickedStore = nearStores.find((st) => st.name === boughtAt) || (boughtAt ? nearStores.find((st) => sameStore(st.name, boughtAt)) : null)
+  // A store saved earlier stays picked while the map is still being asked.
   const boughtListed = !!pickedStore || bigNames.includes(boughtAt)
-  const boughtTyped = boughtOther || (boughtAt !== '' && !boughtListed)
+  const boughtTyped = boughtOther || (boughtAt !== '' && !boughtListed && lookup !== 'busy')
+  useEffect(() => {
+    // Fill in what the map knows about the picked store, without touching what is already there.
+    if (!pickedStore) return
+    if (!boughtAddr && pickedStore.addr) setBoughtAddr(pickedStore.addr)
+    if (!boughtPhone && pickedStore.phone) setBoughtPhone(pickedStore.phone)
+  }, [pickedStore?.name, pickedStore?.phone])   // eslint-disable-line react-hooks/exhaustive-deps
+  const pickedNow = useRef('')
+  const [phoneBusy, setPhoneBusy] = useState(false)
   const pickStore = (v) => {
-    if (v === '__other') { setBoughtOther(true); setBoughtAt(''); return }
+    if (v === '__other') { pickedNow.current = ''; setPhoneBusy(false); setBoughtOther(true); setBoughtAt(''); return }
     setBoughtOther(false)
     const st = nearStores.find((x) => x.name === v)
     setBoughtAt(v)
     setBoughtAddr(st?.addr || '')
     setBoughtPhone(st?.phone || '')
+    // The quick list has no phone numbers: ask the map for this one store's.
+    pickedNow.current = v
+    if (st && !st.phone && st.osm) {
+      setPhoneBusy(true)
+      shopPhone(st.osm).then((ph) => {
+        if (pickedNow.current !== v) return
+        setPhoneBusy(false)
+        if (ph) setBoughtPhone((cur) => cur || ph)
+      })
+    } else setPhoneBusy(false)
   }
   const [purchaseDate, setPurchaseDate] = useState(item?.purchaseDate || '')
   const [warrantyExpires, setWarrantyExpires] = useState(item?.warrantyExpires || '')
@@ -173,8 +206,26 @@ export default function ItemForm({ item, area, presetName, homeAddress = '', onS
 
       <div className="field">
         <label htmlFor="item-vendor">Store / brand</label>
-        <input id="item-vendor" type="text" value={vendor} placeholder="e.g. LG, Ashley, La-Z-Boy"
-          onChange={(e) => setVendor(e.target.value)} />
+        <select id="item-vendor" className="item-quickpick" value={brandTyped ? '__other' : brandListed}
+          onChange={(e) => {
+            const v = e.target.value
+            if (v === '__other') { setBrandOther(true); setVendor('') } else { setBrandOther(false); setVendor(v) }
+          }}>
+          <option value="">Pick a brand…</option>
+          <optgroup label={kind.id === 'general' ? 'Brands' : 'Brands: ' + kind.thing.toLowerCase()}>
+            {brands.map((b) => <option key={b} value={b}>{b}</option>)}
+          </optgroup>
+          <option value="__other">Another brand…</option>
+        </select>
+        {brandTyped && (
+          <input id="item-vendor-other" type="text" value={vendor} placeholder="Type the brand or maker" aria-label="Brand name"
+            onChange={(e) => setVendor(e.target.value)} style={{ marginTop: 8 }} />
+        )}
+        <div className="hint">
+          {kind.id === 'general'
+            ? 'Pick what it is at the top and this list changes to the brands that make that kind of thing.'
+            : 'The brands that make ' + kind.thing.toLowerCase() + ', matched to what you picked at the top.'}
+        </div>
       </div>
 
       <div className="field">
@@ -195,9 +246,15 @@ export default function ItemForm({ item, area, presetName, homeAddress = '', onS
           value={boughtTyped ? '__other' : (pickedStore?.name || boughtAt)}
           onChange={(e) => pickStore(e.target.value)}>
           <option value="">Pick a store…</option>
-          {nearStores.length > 0 && (
-            <optgroup label={kind.label + ' near your home'}>
-              {nearStores.map((st) => <option key={st.name} value={st.name}>{[st.name, st.city, st.distLabel].filter(Boolean).join(' · ')}</option>)}
+          {lookup === 'busy' && boughtAt && !boughtListed && <option value={boughtAt}>{boughtAt}</option>}
+          {split.near.length > 0 && (
+            <optgroup label={'Close to home (within ' + SHOP_CLOSE + ' miles)'}>
+              {split.near.map((st) => <option key={st.name} value={st.name}>{[st.name, st.city, st.distLabel].filter(Boolean).join(' · ')}</option>)}
+            </optgroup>
+          )}
+          {split.far.length > 0 && (
+            <optgroup label={'Within about an hour’s drive (' + SHOP_CLOSE + ' to ' + SHOP_RADIUS + ' miles)'}>
+              {split.far.map((st) => <option key={st.name} value={st.name}>{[st.name, st.city, st.distLabel].filter(Boolean).join(' · ')}</option>)}
             </optgroup>
           )}
           <optgroup label={nearStores.length ? 'Other big names' : 'Big names'}>
@@ -210,10 +267,10 @@ export default function ItemForm({ item, area, presetName, homeAddress = '', onS
             onChange={(e) => setBoughtAt(e.target.value)} style={{ marginTop: 8 }} />
         )}
         <div className="hint">
-          {near.state === 'busy' ? 'Finding ' + kind.label.toLowerCase() + ' within ' + SHOP_RADIUS + ' miles of your home…'
-            : nearStores.length ? kind.label + ' within ' + SHOP_RADIUS + ' miles of your home, closest first, then the big names.'
-            : near.state === 'ok' ? 'The map shows no ' + kind.label.toLowerCase() + ' within ' + SHOP_RADIUS + ' miles, so these are the big names.'
-            : near.state === 'down' ? 'Could not reach the map just now, so these are the big names.'
+          {lookup === 'busy' ? 'Finding ' + kind.label.toLowerCase() + ' within about an hour’s drive of your home…'
+            : nearStores.length ? kind.label + ' within about an hour’s drive (' + SHOP_RADIUS + ' miles) of your home, closest first, then the big names.'
+            : lookup === 'ok' ? 'The map shows no ' + kind.label.toLowerCase() + ' within ' + SHOP_RADIUS + ' miles, so these are the big names.'
+            : lookup === 'down' ? 'Could not reach the map just now, so these are the big names. Open this again in a minute and the stores near you should be here.'
             : 'Add your address in Home Profile and this list will show the stores near you.'}
         </div>
         {(boughtAt.trim() !== '' || boughtAddr || boughtPhone) && (
@@ -222,7 +279,7 @@ export default function ItemForm({ item, area, presetName, homeAddress = '', onS
             <input id="item-bought-addr" type="text" value={boughtAddr} placeholder="Not on the map — type it in if you want it saved"
               onChange={(e) => setBoughtAddr(e.target.value)} />
             <label htmlFor="item-bought-phone">Store phone</label>
-            <input id="item-bought-phone" type="tel" inputMode="tel" value={boughtPhone} placeholder="Not on the map — type it in if you want it saved"
+            <input id="item-bought-phone" type="tel" inputMode="tel" value={boughtPhone} placeholder={phoneBusy ? 'Looking up the phone number…' : 'Not on the map — type it in if you want it saved'}
               onChange={(e) => setBoughtPhone(e.target.value)} />
           </div>
         )}

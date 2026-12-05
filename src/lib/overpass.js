@@ -1,8 +1,9 @@
 // One reliable way to ask OpenStreetMap's map data a question.
 //
 // 1. Overpass (the main service) is tried first — it's the richest. It is often busy
-//    or refuses a network that has asked too much, so two backup servers are tried,
-//    each with a short time limit, and a server that fails is skipped for 10 minutes.
+//    ("at capacity", then fine a few seconds later), so a busy server is asked again
+//    after a pause. Two backup servers are tried after it, and a server that fails
+//    outright is skipped for 10 minutes.
 // 2. If every Overpass server fails, Nominatim (OpenStreetMap's search service,
 //    which answers even when Overpass won't) is used instead.
 const ENDPOINTS = [
@@ -14,16 +15,23 @@ const ENDPOINTS = [
 const BAD_KEY = 'homevault:overpass-bad'
 const badUntil = new Map()
 try { for (const [u, t] of Object.entries(JSON.parse(localStorage.getItem(BAD_KEY) || '{}'))) if (t > Date.now()) badUntil.set(u, t) } catch { /* ignore */ }
-const markBad = (url) => {
-  badUntil.set(url, Date.now() + 10 * 60000)
+const markBad = (url, minutes = 10) => {
+  badUntil.set(url, Date.now() + minutes * 60000)
   try { localStorage.setItem(BAD_KEY, JSON.stringify(Object.fromEntries(badUntil))) } catch { /* ignore */ }
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-export async function overpassPost(query, { timeoutMs = 7000 } = {}) {
+// `waits`: how long to pause before asking a busy server again, one entry per extra
+// try. A lookup that runs in the background can afford a longer, more patient list.
+export async function overpassPost(query, { timeoutMs = 7000, waits = [1800, 1800] } = {}) {
   let lastErr
-  for (const url of ENDPOINTS) {
+  // A server that says "busy, try again" (429 / 502 / 503 / 504) is asked again after a
+  // pause, and is only set aside for a minute: the main one is often busy for seconds.
+  const tries = ENDPOINTS.flatMap((url) => [{ url, wait: 0 }, ...waits.map((wait) => ({ url, wait }))])
+  for (let i = 0; i < tries.length; i++) {
+    const { url, wait } = tries[i]
     if ((badUntil.get(url) || 0) > Date.now()) continue
+    if (wait) await sleep(wait)
     const ctl = new AbortController()
     const timer = setTimeout(() => ctl.abort(), timeoutMs)
     try {
@@ -34,7 +42,14 @@ export async function overpassPost(query, { timeoutMs = 7000 } = {}) {
         signal: ctl.signal,
       })
       clearTimeout(timer)
-      if (!res.ok) { lastErr = new Error('overpass ' + res.status); markBad(url); continue }
+      if (!res.ok) {
+        lastErr = new Error('overpass ' + res.status)
+        const busy = [429, 502, 503, 504].includes(res.status)
+        if (!busy) markBad(url)
+        else if (res.status === 429) markBad(url, 5)   // "you are asking too often": leave it alone for a while
+        else if (tries[i + 1]?.url !== url) markBad(url, 1)
+        continue
+      }
       const js = await res.json()
       if (js.remark && /timed out|runtime error|out of memory/i.test(js.remark) && !(js.elements || []).length) {
         lastErr = new Error(js.remark); continue
@@ -43,7 +58,8 @@ export async function overpassPost(query, { timeoutMs = 7000 } = {}) {
     } catch (e) {
       clearTimeout(timer)
       lastErr = e
-      markBad(url)
+      // Too slow this time is not the same as broken: try it again in a minute.
+      markBad(url, e?.name === 'AbortError' ? 1 : 10)
     }
   }
   throw lastErr || new Error('overpass unavailable')

@@ -67,8 +67,10 @@ export function buildCatalog({ address = '', civicInfo = null } = {}) {
       lists: [
         L('item.category', 'Type (Warranty, Receipt, Manual…)', CATEGORIES.map((c) => c.label), { addOnly: true, keepOrder: true }),
         ...ROOM_LISTS.map(([name, list]) => L(k('items', name), name, list, { sub: '“What is it?” choices, by kind of room' })),
+        ...SHOP_KINDS.map((kd) => L(k('item.brand', kd.label), kd.thing, kd.brands,
+          { sub: 'Store / brand: the brands, by kind of thing', note: 'The item’s name decides which of these lists it gets: a dresser gets Furniture, a stereo gets Electronics.' })),
         ...SHOP_KINDS.map((kd) => L(k('item.store', kd.label), kd.id === 'general' ? 'Everything else' : kd.label, kd.chains,
-          { sub: 'Purchased at: the big names, by kind of store', note: 'Stores found within 25 miles of your home are added to this list automatically.' })),
+          { sub: 'Purchased at: the big names, by kind of store', note: 'Stores found within about an hour’s drive (50 miles) of your home are added to this list automatically.' })),
       ],
     },
     {
