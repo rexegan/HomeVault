@@ -48,7 +48,7 @@ export default function ItemDetail({ item, today, onEdit, onClose }) {
         </div>
       )}
 
-      {item.vendor && <Field k="Store / brand" v={item.vendor} />}
+      {item.vendor && <Field k="Brand" v={item.vendor} />}
       {item.model && <Field k="Model number" v={item.model} />}
       {item.serial && <Field k="Serial number" v={item.serial} />}
       {item.boughtAt && (

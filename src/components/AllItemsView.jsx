@@ -6,7 +6,7 @@ import { warrantyStatus, formatPrice, qtyMark } from '../lib/storage.js'
 const COLS = [
   { key: 'name', label: 'Item' },
   { key: 'room', label: 'Room' },
-  { key: 'vendor', label: 'Store / brand' },
+  { key: 'vendor', label: 'Brand' },
   { key: 'purchaseDate', label: 'Purchased' },
   { key: 'price', label: 'Price paid', num: true },
   { key: 'warrantyExpires', label: 'Warranty expires' },

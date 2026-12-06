@@ -91,7 +91,7 @@ function AreaBlock({ area, items, today, onOpenArea, onOpenItem }) {
       <table className="report-table">
         <thead>
           <tr>
-            <th>Item</th><th>Type</th><th>Store / brand</th><th>Purchased</th>
+            <th>Item</th><th>Type</th><th>Brand / store</th><th>Purchased</th>
             <th className="num">Price</th><th>Warranty</th><th>Files</th>
           </tr>
         </thead>

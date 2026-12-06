@@ -12,7 +12,7 @@ import { listOf, k } from '../lib/lists.js'
 import { shopKindFor, shopsNear, shopsQuick, shopPhone, shopsOfKind, shopsSplit, SHOP_RADIUS, SHOP_CLOSE } from '../lib/shops.js'
 
 // Sheds, barns and workshops hold tools and equipment. Before "Purchased at" had
-// its own line, the store for those items was saved on the store / brand line.
+// its own line, the store for those items was saved on the brand line (then called "Store / brand").
 const isHardwareArea = (area) => area?.variant === 'shed' || /shed|barn|workshop/i.test(area?.name || '')
 
 // Add or edit a stored item (warranty / receipt / manual / appliance / …),
@@ -205,7 +205,7 @@ export default function ItemForm({ item, area, presetName, homeAddress = '', onS
       </div>
 
       <div className="field">
-        <label htmlFor="item-vendor">Store / brand</label>
+        <label htmlFor="item-vendor">Brand</label>
         <select id="item-vendor" className="item-quickpick" value={brandTyped ? '__other' : brandListed}
           onChange={(e) => {
             const v = e.target.value

@@ -1,4 +1,4 @@
-// "Store / brand" and "Purchased at" for anything stored in a room. The item's
+// "Brand" and "Purchased at" for anything stored in a room. The item's
 // name decides the kind of thing it is (a dresser → furniture, a stereo →
 // electronics…), and that picks:
 //   - the brands that make that kind of thing, and

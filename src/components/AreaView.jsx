@@ -171,7 +171,7 @@ export default function AreaView({ state, area, today, poolValues, finishEntries
             <thead>
               <tr>
                 <th>Item</th>
-                <th>Store / brand</th>
+                <th>Brand</th>
                 <th>Purchased</th>
                 <th className="num">Price paid</th>
                 <th>Warranty expires</th>
